@@ -27,6 +27,10 @@ In a conventional app, people design every transition: this card becomes that he
 
 A work home that turns into a screen for the job you name. Say what you need to do and the menus that job needs come along as cards: the weekly report becomes meeting material, the meeting calendar becomes a conflict check on a time-off request. The tiles on the home morph into those cards, and what you do there shows on the home afterwards.
 
+![The work home morphs into a meeting preparation screen, then a time-off request, and back to a home that shows the submitted request](docs/images/workspace.gif)
+
+<sub>A recording of the sample in Chrome (rule-based stand-in for the model, morph slowed to 1.5 s so it can be followed). [Try it live](https://jaehwant.github.io/semantic-morph/examples/workspace/).</sub>
+
 | "I need to prepare for the afternoon meeting" | "I want Christmas off" |
 |---|---|
 | ![Meeting preparation screen](docs/images/workspace-meeting.jpg) | ![Time-off request screen](docs/images/workspace-leave.jpg) |

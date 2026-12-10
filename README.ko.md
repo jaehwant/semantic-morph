@@ -29,6 +29,10 @@ semantic-morph는 AI가 만든 두 화면에서 같은 요소를 찾아 브라�
 
 할 일을 말하면 그 일을 처리하는 화면으로 바뀌는 업무 홈입니다. 필요한 메뉴가 카드로 함께 들어옵니다. 주간 보고는 회의 자료가 되고, 회의 일정은 휴가 신청의 일정 충돌 확인이 됩니다. 홈의 타일이 그 카드로 모핑되고, 처리한 결과는 홈에 반영됩니다.
 
+![업무 홈이 회의 준비 화면, 휴가 신청 화면으로 모핑되고, 신청 결과가 반영된 홈으로 돌아온다](docs/images/workspace.ko.gif)
+
+<sub>샘플을 크롬에서 녹화한 화면입니다(모델 대신 규칙으로 구성, 따라 볼 수 있게 모핑을 1.5초로 늦춤). [직접 해 보기](https://jaehwant.github.io/semantic-morph/examples/workspace/?lang=ko)</sub>
+
 | "오후 회의 준비해야 해" | "크리스마스에 휴가 쓰고 싶어" |
 |---|---|
 | ![회의 준비 화면](docs/images/workspace-meeting.ko.jpg) | ![휴가 신청 화면](docs/images/workspace-leave.ko.jpg) |

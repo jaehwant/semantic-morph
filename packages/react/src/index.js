@@ -1,0 +1,111 @@
+// semantic-morph React adapter.
+// Matching uses the core's pure functions unchanged; only rendering and running the transition are done the React way.
+//
+//   <MorphStage spec={spec} catalog={catalog} source={pressedElement} onSay={say} />
+//
+// When spec changes: pair the elements of the previous and new screens → name the previous DOM nodes →
+// render the new screen with flushSync inside startViewTransition so the browser morphs between the two.
+import { createElement, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { describeBlocks, matchElements, roleName } from 'semantic-morph/match';
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Pure: plans a transition from the elements on screen and a new screen description.
+//   names:     new-screen block → view-transition-name for inferred pairs
+//   prevNames: [previous element, name] names to set on the previous DOM right before the transition
+export function planTransition(prevElements, spec, catalog, { anchor, weights, typePairs, nextId } = {}) {
+  const next = describeBlocks(spec.blocks, catalog);
+  const { pairs, continuity } = matchElements(prevElements, next, { anchor, weights, typePairs });
+  const names = new Map();
+  const prevNames = [];
+  for (const p of pairs) {
+    if (p.how !== 'inferred') continue;
+    const name = `auto-${nextId()}`; // always a fresh name so it never collides with an explicit role name
+    names.set(p.next.block, name);
+    prevNames.push([p.prev, name]);
+  }
+  return { next, pairs, continuity, names, prevNames };
+}
+
+function renderBlocks(blocks, ctx) {
+  return blocks.map((block, i) => {
+    const entry = ctx.catalog[block.type];
+    if (!entry) return null; // types not in the catalog are not rendered
+    let name = ctx.names.get(block);
+    if (!name && block.role) {
+      const n = roleName(block.role);
+      if (!ctx.seen.has(n)) { ctx.seen.add(n); name = n; } // for a duplicate role on one screen, only the first is linked
+    }
+    // Components must spread these morph props onto their root element: <div {...morph}>
+    const morph = {
+      ref: (node) => { if (node) ctx.nodes.set(block, node); else ctx.nodes.delete(block); },
+      style: name ? { viewTransitionName: name } : undefined,
+      'data-role': block.role,
+    };
+    const children = block.children ? renderBlocks(block.children, ctx) : undefined;
+    // Block props are passed as a single `props` object, so AI-written prop names are safe even if they collide with say, morph, or children.
+    return createElement(entry.component, { key: `${ctx.version}-${i}`, props: block.props || {}, block, morph, say: ctx.say }, children);
+  });
+}
+
+export const MorphStage = forwardRef(function MorphStage(
+  { spec, catalog, source, intent, typePairs, weights, onSay, onRender, as = 'main', ...rest },
+  ref,
+) {
+  const [shown, setShown] = useState(() => ({ spec, names: new Map(), version: 0 }));
+  const nodes = useRef(new Map()); // block → DOM node
+  const elements = useRef([]); // matchable elements currently on screen (with node)
+  const autoId = useRef(0);
+  const latest = useRef({});
+  latest.current = { catalog, source, intent, typePairs, weights, onRender };
+
+  // After every render, remember what is on screen now.
+  useIsoLayoutEffect(() => {
+    elements.current = shown.spec
+      ? describeBlocks(shown.spec.blocks, latest.current.catalog).map((d) => ({ ...d, node: nodes.current.get(d.block) })).filter((d) => d.node)
+      : [];
+  }, [shown]);
+
+  useImperativeHandle(ref, () => ({
+    // The block a rendered element (or one of its descendants) came from. Used to build the skeleton screen.
+    blockOf: (el) => (el ? elements.current.find((p) => p.node === el || p.node.contains(el))?.block : undefined),
+  }), []);
+
+  useEffect(() => {
+    if (!spec || spec === shown.spec) return;
+    const o = latest.current;
+    const prev = elements.current;
+    const anchor = o.source ? prev.find((p) => p.node === o.source || p.node.contains(o.source)) : undefined;
+    const plan = planTransition(prev, spec, o.catalog, { anchor, weights: o.weights, typePairs: o.typePairs, nextId: () => ++autoId.current });
+    for (const [p, name] of plan.prevNames) p.node.style.viewTransitionName = name;
+
+    const next = (s) => ({ spec, names: plan.names, version: s.version + 1 });
+    const root = document.documentElement;
+    const done = () => {
+      delete root.dataset.vt;
+      o.onRender?.(spec, {
+        continuity: plan.continuity,
+        pairs: plan.pairs.map((p) => ({ from: `${p.prev.type} "${p.prev.text.slice(0, 18)}"`, to: `${p.next.type} "${p.next.text.slice(0, 18)}"`, how: p.how, score: +p.score.toFixed(2) })),
+      });
+    };
+    root.dataset.vt = o.intent || spec.transition || 'swap'; // CSS picks the animation for each transition intent
+    if (document.startViewTransition && !reducedMotion()) {
+      // The DOM must change synchronously inside the callback for the browser to capture the new screen, hence flushSync.
+      const t = document.startViewTransition(() => flushSync(() => setShown(next)));
+      t.ready.catch(() => {});
+      t.finished.catch(() => {}).then(done);
+    } else {
+      setShown(next);
+      done();
+    }
+    // Transition only when spec changes. Other values are read through latest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spec]);
+
+  const content = shown.spec
+    ? renderBlocks(shown.spec.blocks, { catalog, names: shown.names, version: shown.version, say: onSay, seen: new Set(), nodes: nodes.current })
+    : null;
+  return createElement(as, { ...rest, 'data-screen': shown.spec?.id }, content);
+});

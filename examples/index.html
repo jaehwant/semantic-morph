@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>semantic-morph samples</title>
+<link rel="stylesheet" href="shared/sample.css">
+<style>
+.list { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.list a { display: block; text-decoration: none; color: inherit; background: var(--sheet); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 18px 22px; }
+.list a:hover { outline: 1px solid var(--rule-strong); }
+.list strong { font-size: 17px; }
+.list span { display: block; font-size: 14px; color: var(--ink-2); }
+.list em { display: block; font-style: normal; font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="display" data-ko="semantic-morph 샘플">semantic-morph samples</h1>
+  <p class="crumbs"><a href="?lang=ko">한국어</a> · <a href="?lang=en">English</a></p>
+  <p data-ko="샘플마다 작은 컴포넌트 카탈로그로 화면을 조립하는 AI 도우미가 들어 있습니다. 화면이 바뀔 때 같은 뜻의 요소끼리 이어지며 움직입니다. 응답은 미리 적어 둔 것이라 오프라인에서도 됩니다. 주소 끝에 ?slow=1 을 붙이면 전환이 느리게 보입니다.">Each sample is an AI assistant whose screens are assembled from a small catalog of components. When the screen changes, the elements that mean the same thing morph into each other. Answers are canned, so everything runs offline. Add <code>?slow=1</code> to a sample's address to watch the morph slowly.</p>
+  <ul class="list">
+    <li><a href="workspace/"><strong data-ko="접속자에 맞게 바뀌는 업무 홈">Work home that adapts to the visitor</strong>
+      <span data-ko="고정 화면이 아닙니다. 누가 접속했는지, 하다 만 일, 시점, 방금 한 말로 화면을 다시 짭니다.">Not a fixed layout: the screen is composed from who is connecting, what they left unfinished, the time and what they say.</span>
+      <em data-ko="보여 주는 것: 같은 메뉴가 접속자마다 새 자리와 크기로 이동">Shows: the same menus move and resize for each visitor · English and Korean (?lang=ko)</em></a></li>
+    <li><a href="review-panel/"><strong data-ko="기존 화면 안의 도우미 패널">Assistant panel in an admin page</strong>
+      <span data-ko="기존 화면 안에 들어간 패널입니다. 누른 지적이 상세의 머리말이 됩니다.">A panel inside an existing page. A pressed finding becomes the heading of its detail.</span>
+      <em data-ko="보여 주는 것: 화면의 한 영역만 모핑 · AI가 주소를 쓰지 않고 링크 이름만 고름">Shows: morphing only one region of a page · link names instead of AI-written URLs</em></a></li>
+    <li><a href="shop/"><strong data-ko="쇼핑 도우미">Shopping assistant</strong>
+      <span data-ko="고르고, 열고, 비교하고, 담습니다. 한 상품이 카드 · 머리말 · 장바구니 줄로 이어집니다.">Filter, open, compare and add to cart. One product is a card, a heading and a cart line.</span>
+      <em data-ko="보여 주는 것: 한 대상이 세 가지 컴포넌트로 · 필터에서 남은 카드가 새 자리로 이동">Shows: one thing as three component types · cards that survive a filter move to their new place</em></a></li>
+    <li><a href="dashboard/"><strong data-ko="지표 도우미">Analytics assistant</strong>
+      <span data-ko="기간을 바꿔도 제자리를 지키는 지표 타일이 차트로 열립니다.">Metric tiles that keep their place when the date range changes, and open into a chart.</span>
+      <em data-ko="보여 주는 것: 같은 요소에 새 값 · 내용이 바뀌어도 자리를 지키는 차트 영역">Shows: same element, new values · a chart area that stays put while its content changes</em></a></li>
+    <li><a href="vanilla/"><strong data-ko="고객 지원 (처음 만든 데모)">Customer support (the original demo, in Korean)</strong>
+      <span data-ko="기본 카탈로그, 프리페치, 매칭 점수를 모두 보여 주는 패널이 있습니다.">The default catalog, prefetching, and a panel that shows every matching score.</span>
+      <em data-ko="보여 주는 것: 낙관적 전환 · hover와 터치 프리페치">Shows: optimistic transition · prefetch on hover and touch</em></a></li>
+    <li><a href="react/"><strong data-ko="React 어댑터">React adapter</strong>
+      <span data-ko="같은 매칭을 React 컴포넌트로 씁니다.">The same matching with React components.</span></a></li>
+  </ul>
+</main>
+<script type="module">
+import { lang, applyLang } from './shared/i18n.js';
+applyLang();
+// Keep the chosen language when opening a sample.
+if (new URLSearchParams(location.search).has('lang')) for (const a of document.querySelectorAll('.list a')) a.href += `?lang=${lang}`;
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work home that adapts to the visitor · semantic-morph sample</title>
+<link rel="stylesheet" href="../shared/sample.css">
+<style>
+.visit { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 0 16px; padding: 14px 16px; border: 1px dashed var(--rule-strong); border-radius: var(--r-inner); }
+.visit legend { font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 0 6px; }
+.visit label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); }
+.visit select { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--r-field); padding: 7px 10px; }
+.ws-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.ws-tile, .ws-focus { display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: inherit; border-radius: var(--r-inner); padding: 12px 14px; min-width: 0; }
+.ws-tile { cursor: pointer; background: var(--sheet); border: 1px solid var(--rule); }
+.ws-tile[data-say]:hover { border-color: var(--rule-strong); }
+.ws-tile.is-m { grid-column: span 3; padding: 16px 18px; }
+.ws-tile.is-s { grid-column: span 2; }
+.ws-tile.is-s .ws-summary { font-size: 12px; }
+.ws-focus { background: var(--accent-tint); padding: 18px 20px; }
+.ws-head { display: flex; align-items: center; gap: 8px; }
+.ws-label { font-weight: 700; }
+.ws-tile.is-m .ws-label { font-size: 17px; }
+.ws-focus .ws-label { font-size: 20px; letter-spacing: -.01em; }
+.ws-badge { font-size: 12px; font-weight: 700; color: var(--on-hl); background: var(--hl); border-radius: var(--r-pill); padding: 1px 8px; }
+.ws-summary { font-size: 13px; color: var(--ink-2); }
+.ws-focus ul { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 14px; color: var(--ink-2); }
+.ws-notice { margin: 0; background: var(--ok-tint); color: var(--ok); border-radius: var(--r-field); padding: 10px 14px; font-size: 14px; font-weight: 600; }
+.ws-check { margin: 0; border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 10px 16px 14px; display: grid; gap: 6px; }
+.ws-check legend { font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 0 6px; }
+.ws-check label { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.ws-check input:checked + span { color: var(--ink-3); text-decoration: line-through; }
+.ws-fields { margin: 0; display: grid; gap: 8px; border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 14px 16px; }
+.ws-fields div { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; }
+.ws-fields dt { font-size: 13px; color: var(--ink-3); }
+.ws-fields dd { margin: 0; font-size: 14px; font-weight: 600; }
+.ws-fields .sm-field { width: 100%; border-radius: var(--r-field); font-weight: 400; }
+.ws-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ws-card { display: flex; flex-direction: column; gap: 4px; background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--hl); border-radius: var(--r-field); padding: 12px 14px; min-width: 0; }
+.ws-card strong { font-size: 14px; }
+.ws-meta { font-size: 12px; color: var(--warn); font-weight: 600; }
+.ws-card p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.ws-card-actions, .ws-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ws-card-actions { margin-top: 8px; }
+.sm-btn.is-primary { background: var(--hl); color: var(--on-hl); border-color: var(--hl); }
+.sm-btn.is-primary:hover { background: var(--accent); }
+@media (max-width: 520px) { .ws-tile.is-m, .ws-tile.is-s { grid-column: span 3; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="crumbs"><a href="../" data-ko="← 샘플 목록">← All samples</a></p>
+  <p class="note" data-ko="샘플입니다. 사람, 숫자, 문서는 모두 지어낸 것이고, 화면을 짜는 부분은 모델 대신 규칙으로 흉내 낸 것입니다.">A sample. People, numbers and documents are made up, and the part that composes the screen is a rule-based stand-in for a model.</p>
+
+  <form class="visit" id="visit" aria-label="Simulate a visit">
+    <label><span data-ko="누가 접속했나">Who is connecting</span>
+      <select name="persona">
+        <option value="member" data-ko="팀원">Team member</option>
+        <option value="lead" data-ko="팀장">Team lead</option>
+        <option value="newcomer" data-ko="신규 입사자">New joiner</option>
+      </select></label>
+    <label><span data-ko="지난번에 하다 만 일">Left unfinished last time</span>
+      <select name="last">
+        <option value="none" data-ko="없음">Nothing</option>
+        <option value="leave" data-ko="휴가 신청 작성">Time-off request</option>
+        <option value="report" data-ko="주간 보고 작성">Weekly report</option>
+        <option value="approval" data-ko="결재 문서 검토">Reviewing approvals</option>
+      </select></label>
+    <label><span data-ko="언제">When</span>
+      <select name="time">
+        <option value="morning" data-ko="평일 아침">A weekday morning</option>
+        <option value="monthend" data-ko="월말">Month end</option>
+      </select></label>
+  </form>
+
+  <article class="sheet">
+    <div id="stage" class="stage" aria-live="polite"></div>
+  </article>
+  <details class="lab" id="lab" open></details>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

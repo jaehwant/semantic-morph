@@ -1,0 +1,26 @@
+/* semantic-morph transition styles. The runtime sets <html data-vt="intent"> during a transition. */
+/* Paired elements (same view-transition-name) have their position and size morphed by the browser */
+::view-transition-group(*) {
+  animation-duration: .55s;
+  animation-timing-function: cubic-bezier(.2, .9, .25, 1);
+}
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; }
+
+/* The rest of the screen (root), which has no pair, animates according to the transition intent */
+html[data-vt="drill"]::view-transition-old(root) { animation: .3s ease both vt-out-left; }
+html[data-vt="drill"]::view-transition-new(root) { animation: .45s .1s ease both vt-in-right; }
+html[data-vt="back"]::view-transition-old(root) { animation: .3s ease both vt-out-right; }
+html[data-vt="back"]::view-transition-new(root) { animation: .45s .1s ease both vt-in-left; }
+html[data-vt="expand"]::view-transition-old(root) { animation: .25s ease both vt-fade-out; }
+html[data-vt="expand"]::view-transition-new(root) { animation: .45s .1s ease both vt-rise; }
+
+@keyframes vt-out-left { to { opacity: 0; transform: translateX(-48px); } }
+@keyframes vt-in-right { from { opacity: 0; transform: translateX(48px); } }
+@keyframes vt-out-right { to { opacity: 0; transform: translateX(48px); } }
+@keyframes vt-in-left { from { opacity: 0; transform: translateX(-48px); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-rise { from { opacity: 0; transform: translateY(16px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

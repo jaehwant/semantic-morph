@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+.claude/
+
+# Evaluation files made with the mock agent, and scoring output
+eval/data/*.mock.json
+eval/data/results*.json

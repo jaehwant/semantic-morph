@@ -1,0 +1,249 @@
+# semantic-morph
+
+**When an AI recomposes the screen, the things that are still the same should move, not vanish.**
+semantic-morph is a small matching layer that finds which elements of two AI-generated screens are the same thing, and morphs them with the browser's View Transitions API.
+
+![A work home screen recomposes itself for a different visitor; the same menus move to their new places](docs/images/hero.svg)
+
+<sub>An illustration of what the runtime does. The screenshots below are from the running samples.</sub>
+
+## Why
+
+In a conventional app, people design every transition: this card becomes that heading. When a model composes the screen from who is connecting and what they want, the number of screens is unbounded and nobody is left to design the transitions. So generative UIs replace the whole screen each time, and the user has to read it again from the top.
+
+| Without matching | With semantic-morph |
+|---|---|
+| The whole screen is replaced | Elements that mean the same thing move and resize to their new place |
+| The pressed card disappears | The pressed card becomes the heading of what it opened |
+| The screen freezes while the model answers | The screen moves at once to a skeleton built from what is already known |
+| Needs stable ids from the model, which are sometimes wrong | Uses ids when present, infers from type, text, order and the pressed element when not |
+
+## See it
+
+A work home that turns into a screen for the job you name. Say what you need to do and the menus that job needs come along as cards: the weekly report becomes meeting material, the meeting calendar becomes a conflict check on a time-off request. The tiles on the home morph into those cards, and what you do there shows on the home afterwards.
+
+| "I need to prepare for the afternoon meeting" | "I want Christmas off" |
+|---|---|
+| ![Meeting preparation screen](docs/images/workspace-meeting.jpg) | ![Time-off request screen](docs/images/workspace-leave.jpg) |
+
+The home itself is not a fixed layout either: its order and sizes follow the visitor's role, what they left unfinished, and the time.
+
+| Team member, weekday morning | Team lead, unfinished time-off request, month end |
+|---|---|
+| ![Work home for a team member](docs/images/workspace-member.jpg) | ![Work home for a team lead](docs/images/workspace-lead.jpg) |
+
+| Assistant panel inside an existing page | Analytics assistant |
+|---|---|
+| ![Assistant panel](docs/images/review-panel.jpg) | ![Analytics assistant](docs/images/dashboard.jpg) |
+
+Run them locally with `npm run dev`, and see [examples/README.md](examples/README.md) for what to click.
+
+> **Status: pre-release prototype.** It is not on npm yet, and the API may change.
+
+## What it does
+
+- **Pairs elements across two consecutive screens.** `matchElements` takes the elements of the previous screen and the new one and returns which belong together.
+- **Works with or without roles.** If the model puts the same `role` on both screens, those elements are linked. Everything else is inferred from component type, text, order, and the element the user just pressed.
+- **Morphs the pairs.** A small DOM runtime and a React adapter give each pair a shared `view-transition-name`, so the browser animates position and size. Unpaired content follows a transition intent (`drill`, `back`, `expand`, `swap`) defined in CSS.
+- **Covers the wait.** `skeletonSpec` builds a placeholder screen from what is already known, so the screen can start moving before the model responds.
+- **Stays small.** The core is pure ESM with no dependencies and no build step. The matching functions need no DOM.
+
+## Quick start
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:5173. The script serves the repository as a static folder with `python3 -m http.server`, and the root page redirects to the list of samples in `examples/`. The morph is visible in browsers that support the View Transitions API. In other browsers the screen changes without animation.
+
+```bash
+npm test
+```
+
+The tests use Node's built-in test runner (`node --test`).
+
+## Usage
+
+The packages are not published. Inside this repository they resolve as the workspaces `semantic-morph` (`packages/core`) and `semantic-morph-react` (`packages/react`).
+
+### Core: matching only
+
+```js
+import { describeBlocks, matchElements, defaultCatalog, defaultTypePairs } from 'semantic-morph';
+
+const prev = describeBlocks(prevSpec.blocks, defaultCatalog); // screen description → matchable elements
+const next = describeBlocks(nextSpec.blocks, defaultCatalog);
+const { pairs, continuity } = matchElements(prev, next, { anchor: prev[2], typePairs: defaultTypePairs });
+// pairs: [{ prev, next, how: 'explicit' | 'inferred', score }]
+```
+
+`anchor` is the previous-screen element the user pressed. `weights` and `typePairs` are optional.
+
+### Core: DOM runtime
+
+```js
+import { createRuntime } from 'semantic-morph';
+import 'semantic-morph/transitions.css'; // or load it with a <link> tag
+
+const rt = createRuntime(document.getElementById('stage'), {
+  onSay: async (text, sourceEl) => {
+    const spec = await askYourModel(text); // your code: returns a screen description
+    await rt.show(spec, { source: sourceEl });
+  },
+  onRender: (spec, { pairs, continuity }) => {},
+  // optional: catalog, typePairs, weights, labels
+});
+
+await rt.show(firstSpec);
+rt.blockOf(element); // rendered element → the block it came from
+```
+
+`createRuntime` uses `defaultCatalog` and `defaultTypePairs` unless you pass your own. `show(spec, { intent, source })` renders the screen and morphs the matched elements. `intent` overrides `spec.transition`.
+
+### React
+
+```jsx
+import { MorphStage } from 'semantic-morph-react';
+import { defaultTypePairs } from 'semantic-morph';
+import 'semantic-morph/transitions.css';
+
+const catalog = {
+  Card: {
+    component: ({ props, say, morph }) => (
+      <button {...morph} onClick={(e) => say(props.say, e.currentTarget)}>{props.title}</button>
+    ),
+    text: (props) => props.title, // representative text for matching
+  },
+};
+
+<MorphStage
+  spec={spec}                 // a new object morphs from the current screen
+  source={pressedElement}     // the element the user pressed
+  catalog={catalog}
+  typePairs={defaultTypePairs}
+  onSay={(text, sourceEl) => { /* call your model, then setSpec */ }}
+/>
+```
+
+Each catalog component must spread `morph` onto its root element. See `packages/core/README.md` and `packages/react/README.md` for the full API.
+
+## How matching works
+
+`describeBlocks` flattens a screen description into matchable elements. A block is matchable when its catalog entry has `text()`. A container without `text()` (such as `Grid`) contributes its children instead. Each element has a type, a representative text, a relative order from 0 to 1, and an optional role.
+
+`matchElements` then pairs elements in two steps.
+
+1. **Explicit role.** An element on the new screen with a `role` is linked to the first unused element on the previous screen with the same `role`.
+2. **Inferred score.** Every remaining pair of previous and new elements gets a score. Pairs scoring at least `threshold` (0.5) are kept and assigned one-to-one, highest score first.
+
+| Term | Default weight | Meaning |
+|---|---|---|
+| Type compatibility | `type: 0.45` | 1 for the same type. 0.8 if either side is a `Skeleton` placeholder. Otherwise the value from the `typePairs` table, such as `{ 'Card>Hero': 0.7 }` (direction does not matter). Pairs with a value of 0 are never linked. |
+| Text similarity | `text: 0.35` | Character-bigram Dice coefficient or a containment score, whichever is higher, on normalized text. |
+| Order | `order: 0.2` | 1 minus the difference in relative position on the screen. |
+| Pressed element | `anchor: +0.3` | Added when the previous element is the one the user just pressed. |
+| Only one of its type | `unique: +0.05` | Added when both elements have the same type and that type appears exactly once on each screen. |
+
+Three rules sit on top of the score.
+
+- **`minText` (0.6).** An inferred pair is dropped when its text similarity is below this value, so elements are not linked only because their type and position agree. Set it to 0 to turn it off. The exemptions are the pressed element, `Skeleton` placeholders, and slot pairs.
+- **`slot`.** A catalog entry can set `slot: true` for a type that is the same place even when its content changes, such as an input or a row of suggestion chips. Two elements of the same slot type are exempt from `minText`.
+- **`anchorPromote` (on).** For the pressed element, a compatible different type counts as type compatibility 1. A pressed card usually becomes the header of the next screen, not another card.
+
+The defaults are exported as `WEIGHTS` and can be replaced through the `weights` option. `matchElements` itself has no default `typePairs`. The table for the default catalog is `defaultTypePairs`.
+
+The result also carries `continuity`, the number of pairs divided by the smaller element count. It is a reference figure and not a quality score, because wrong pairs raise it too.
+
+## Screen description format
+
+The model returns JSON, not HTML.
+
+```json
+{
+  "id": "qna",
+  "transition": "drill",
+  "blocks": [
+    { "type": "Hero",  "role": "nav-qna",      "props": { "title": "Q&A" } },
+    { "type": "Input", "role": "primaryInput", "props": { "placeholder": "Ask a question" } },
+    { "type": "Grid",  "children": [
+      { "type": "Card", "role": "faq-0", "props": { "title": "When will my order arrive?" } }
+    ] }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Name of the screen. |
+| `transition` | Transition intent: `drill`, `back`, `expand`, or `swap` (the default). The model picks the intent only. The animation comes from `packages/core/src/transitions.css`. |
+| `blocks[].type` | A type from the component catalog. A block whose type is not in the catalog is not rendered. |
+| `blocks[].role` | Optional semantic id. The same role on two screens means the same thing. If a role repeats on one screen, only the first is linked. |
+| `blocks[].props` | Props for the component. |
+| `blocks[].children` | Child blocks of a container. |
+
+The default catalog (`defaultCatalog`) has `Hero`, `Input`, `Card`, `Grid`, `Chips`, `Bubble`, `Answer`, `List`, and `Skeleton`. You can pass your own catalog.
+
+## Evaluation
+
+The matcher was scored on 96 screen pairs generated by a real LLM: 48 pairs with a prompt that explains roles, and 48 pairs with a prompt that does not mention roles at all.
+
+| Condition | Screen pairs | Precision | Recall |
+|---|---|---|---|
+| Roles from the model | 48 (role prompt) | 86.9% | 95.5% |
+| Inference only, roles stripped | 48 (role prompt) | 92.8% | 87.9% |
+| Inference only | 48 (no-role prompt) | 80.5% | 81.3% |
+
+About 13% of the role links the model assigned were wrong.
+
+**Caveat: treat these numbers as preliminary.** The ground-truth labels were made by AI labelers and have not yet been verified by humans. Rule selection and scoring used the same data. Latency has not yet been measured with a real model.
+
+The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it calls a paid LLM API), `eval/label.html` is the labeling page, `npm run eval` scores, and `npm run eval:tune` compares rule candidates. `docs/tech-report.md` (in Korean) has the method and the full results.
+
+## Examples
+
+`npm run dev`, then open http://localhost:5173 for the list. Answers are canned, so the samples run offline. Add `?slow=1` to a sample's address to watch the morph slowly, and `?lang=ko` for Korean. [examples/README.md](examples/README.md) walks through each one.
+
+| Sample | What it shows |
+|---|---|
+| [`examples/workspace`](examples/workspace) | A work home that is composed again for each visitor: role, unfinished work, time and what they just said decide the order and size of the same menus. Naming a job (prepare a meeting, request time off, decide approvals) builds a screen for it from those menus, with actions that change the home afterwards. |
+| [`examples/review-panel`](examples/review-panel) | An assistant panel inside an existing admin page. Only the panel morphs. A pressed finding becomes the heading of its detail. The AI picks link names from a whitelist instead of writing URLs. |
+| [`examples/shop`](examples/shop) | A shopping assistant. One product is a card, a detail heading and a cart line, and morphs between the three. Cards that survive a filter move to their new place. |
+| [`examples/dashboard`](examples/dashboard) | An analytics assistant. Metric tiles keep their identity when the date range changes their values, and open into a chart whose area stays put. |
+| [`examples/vanilla`](examples/vanilla) | Customer support with the default catalog (in Korean). Optimistic transition, prefetch, and a panel that shows every matching score. |
+| [`examples/react`](examples/react) | The same matching with React components. |
+| [`examples/llm`](examples/llm) | A small server that asks a real LLM for the screen description (`npm run dev:llm`, needs an API key in your environment). |
+
+Each sample is three files: `catalog.js` (the components the AI may use), `agent.js` (what the AI answers) and `main.js` (one call to `boot()` from [`examples/shared`](examples/shared)). See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `packages/core/src/match.js` | Pure logic: matching, text similarity, flattening a screen description |
+| `packages/core/src/skeleton.js` | Pure logic: skeleton screen for optimistic transitions |
+| `packages/core/src/catalog.js` | Default component catalog (plain DOM), `defaultTypePairs`, `defaultSkeleton`, `defaultLabels` |
+| `packages/core/src/runtime.js` | Browser runtime: renders with the catalog and morphs with the View Transitions API |
+| `packages/core/src/transitions.css` | Animations for each transition intent |
+| `packages/core/src/index.js`, `index.d.ts` | Public exports and TypeScript types |
+| `packages/react/src/index.js` | React adapter: `<MorphStage>`, `planTransition` |
+| `examples/` | Runnable examples |
+| `eval/` | Evaluation tools and data |
+| `docs/` | Technical report (in Korean) and images |
+
+## Limitations
+
+- **The evaluation is preliminary.** See the caveat above. It covers one model, six scenarios, and 96 screen pairs. Results for other models, other catalogs, and larger screens are unknown.
+- **Text similarity is character-based.** It misses text that means the same thing in different words.
+- **No latency measurement with a real model**, and no user study of how the transitions feel.
+- **No browser tests.** The tests cover the pure logic and server rendering. Rapid repeated transitions, error recovery, and focus handling are not tested in a browser.
+- **React adapter:** if `spec` changes again before a transition finishes, the second transition may fail to link inferred pairs. The screen still updates correctly. There is no Next.js example yet.
+- **TypeScript types** are hand-written and have not been checked with the compiler.
+- Without View Transitions API support, or with reduced motion turned on, screens change without animation.
+
+## License
+
+Apache-2.0 (see LICENSE)
+
+---
+
+한국어: [README.ko.md](README.ko.md)

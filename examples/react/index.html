@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic Morph · React 예제</title>
+  <link rel="stylesheet" href="../../packages/core/src/transitions.css">
+  <link rel="stylesheet" href="../vanilla/style.css">
+  <!-- 빌드 도구 없이 돌리기 위해 React만 CDN(esm.sh)에서 버전을 고정해 불러온다. 실제 프로젝트에서는 npm으로 설치한다. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@19.3.1",
+      "react-dom": "https://esm.sh/react-dom@19.3.1?external=react",
+      "react-dom/client": "https://esm.sh/react-dom@19.3.1/client?external=react",
+      "semantic-morph": "../../packages/core/src/index.js",
+      "semantic-morph/match": "../../packages/core/src/match.js",
+      "semantic-morph-react": "../../packages/react/src/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

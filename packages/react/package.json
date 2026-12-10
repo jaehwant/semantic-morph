@@ -1,0 +1,23 @@
+{
+  "name": "semantic-morph-react",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "React adapter for semantic-morph: morph between AI-generated screens with the View Transitions API.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src"],
+  "sideEffects": false,
+  "dependencies": {
+    "semantic-morph": "*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

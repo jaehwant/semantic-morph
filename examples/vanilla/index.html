@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morph UI 프로토타입</title>
+  <link rel="stylesheet" href="../../packages/core/src/transitions.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <main id="stage" aria-live="polite"></main>
+    <aside id="dsl" hidden>
+      <h2>AI가 만든 화면 기술 (DSL)</h2>
+      <p>같은 <code>role</code>이면 바로 잇고, 없으면 종류·텍스트·순서·누른 요소로 짝을 추론합니다.</p>
+      <h3>체감 속도 실험</h3>
+      <label class="range">모의 AI 지연 <input type="range" id="opt-delay" min="0" max="3000" step="100" value="1500"> <output id="opt-delay-label"></output></label>
+      <label class="switch"><input type="checkbox" id="opt-optimistic" checked> 낙관적 전환 (응답 전에 골격부터 전환)</label>
+      <label class="switch"><input type="checkbox" id="opt-prefetch" checked> 프리페치 (마우스 올림·터치 시작 때 다음 화면 미리 요청)</label>
+      <label class="switch"><input type="checkbox" id="opt-auto"> 보이는 후보 자동 프리페치 (터치 기기에서 기본 켬)</label>
+      <h3>역할 추론</h3>
+      <label class="switch"><input type="checkbox" id="strip-roles"> AI 출력에서 role 빼기 (자동 추론만 사용)</label>
+      <h3>직전 전환의 요소 연결</h3>
+      <div id="dsl-report"></div>
+      <h3>화면 기술</h3>
+      <pre id="dsl-code"></pre>
+    </aside>
+  </div>
+  <output id="timing" class="timing" aria-live="polite">카드에 마우스를 올렸다가 눌러 보세요</output>
+  <button id="dsl-toggle" class="dsl-toggle" type="button" aria-pressed="false">DSL 보기</button>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics assistant · semantic-morph sample</title>
+<link rel="stylesheet" href="../shared/sample.css">
+<style>
+.db-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.db-metric, .db-focus { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: inherit; border-radius: var(--r-inner); padding: 12px 14px; }
+.db-metric { cursor: pointer; background: var(--sheet); border: 1px solid var(--rule); }
+.db-metric[data-say]:hover { border-color: var(--rule-strong); }
+.db-focus { background: var(--accent-tint); }
+.db-label { font-size: 13px; color: var(--ink-3); }
+.db-value { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.db-focus .db-value { font-size: 34px; }
+.db-delta { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.db-delta.is-good { color: var(--ok); } .db-delta.is-bad { color: var(--bad); }
+.db-bars { margin: 0; border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 14px 16px; }
+.db-bars figcaption { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 10px; }
+.db-rows { display: grid; gap: 6px; }
+.db-row { display: grid; grid-template-columns: 48px 1fr 64px; align-items: center; gap: 10px; font-size: 13px; }
+.db-row-label { color: var(--ink-3); }
+.db-track { height: 10px; border-radius: 6px; background: var(--sheet-2); overflow: hidden; }
+.db-track i { display: block; height: 100%; border-radius: 6px; background: var(--hl); }
+.db-row-value { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <p class="crumbs"><a href="../" data-ko="← 샘플 목록">← All samples</a></p>
+  <p class="note" data-ko="샘플입니다. 숫자는 모두 지어낸 것이고 AI 응답은 미리 적어 둔 것입니다.">A sample. All figures are made up and the AI answers are canned.</p>
+  <article class="sheet">
+    <div id="stage" class="stage" aria-live="polite"></div>
+  </article>
+  <details class="lab" id="lab" open></details>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

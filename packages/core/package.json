@@ -1,0 +1,26 @@
+{
+  "name": "semantic-morph",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Seamless, semantically matched transitions between AI-generated screens (View Transitions API).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./match": "./src/match.js",
+    "./transitions.css": "./src/transitions.css"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "types": "./src/index.d.ts"
+}

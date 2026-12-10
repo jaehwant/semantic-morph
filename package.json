@@ -1,0 +1,23 @@
+{
+  "name": "semantic-morph-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dev": "python3 -m http.server 5173",
+    "dev:llm": "node examples/llm/server.js",
+    "eval:generate": "node eval/generate.js",
+    "eval": "node eval/run.js",
+    "eval:tune": "node eval/tune.js"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

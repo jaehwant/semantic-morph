@@ -1,0 +1,97 @@
+# Samples
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173. Every sample runs offline, in English or Korean (`?lang=ko`, or pick a language on the list page): the "AI" is a mock that answers after a delay.
+The morph is visible in browsers that support the View Transitions API (current Chrome, Edge and Safari).
+
+Two things work in every sample:
+
+- **`?slow=1`** at the end of the address slows the morph so it can be watched.
+- **Sample controls** at the bottom: change the AI response delay, or tick **Strip roles** to remove every
+  role from the AI's output and link the screens by inference only. The box below lists what was linked
+  in the last transition and why.
+
+## 1. Work home that adapts to the visitor (`workspace`)
+
+The screen is not a fixed layout. It is composed from who is connecting, what they left unfinished,
+the time, and what they just said. Naming a job turns the home into a screen for that job: the menus it
+needs come along as cards, and what you do there changes the home afterwards.
+
+| "I need to prepare for the afternoon meeting" | "I want Christmas off" |
+|---|---|
+| ![Meeting preparation screen](../docs/images/workspace-meeting.jpg) | ![Time-off request screen](../docs/images/workspace-leave.jpg) |
+
+The home itself, for two visitors:
+
+| Team member, weekday morning | Team lead, unfinished time-off request, month end |
+|---|---|
+| ![Work home for a team member](../docs/images/workspace-member.jpg) | ![Work home for a team lead](../docs/images/workspace-lead.jpg) |
+
+What to try:
+
+1. Change **Who is connecting** to *Team lead*. Approvals and Team status move up; nothing is redrawn from scratch.
+2. Set **Left unfinished last time** to *Time-off request*. The Time off tile grows into the panel on top.
+3. Set **When** to *Month end*. Expenses moves next to the top.
+4. Type `I need to prepare for the afternoon meeting`. Meetings opens on top with a checklist, and the
+   Weekly report and Team status tiles become cards inside it. Press **Send the agenda to attendees**.
+5. Type `I want Christmas off`. The request is filled in, with the overlapping meeting, who else is out and
+   the approval route beside it. Press **Submit this request**: back on the home, Time off and Approvals
+   show the request.
+6. As *Team lead*, press the **Approvals** tile and approve a document. It leaves, the others stay in
+   place, and the count drops.
+7. Tick **Strip roles** and repeat. The same links are found from the labels alone.
+
+By default the composer in `workspace/agent.js` is a rule-based stand-in for a model, so the sample runs
+offline. To let a real model compose the screens:
+
+```bash
+npm run dev:llm
+```
+
+then open `http://127.0.0.1:5174/examples/workspace/?agent=llm`. The server reads `ANTHROPIC_API_KEY`
+from its environment; the key never reaches the browser. The app still owns the data and carries out the
+actions. The model is sent the facts (visitor, menus, documents, what just happened) and answers with a
+screen built from the catalog, which is checked in `workspace/model.js` before it is drawn. Every screen
+after the first is one API call. If a call fails, the rules answer and the screen says so. The buttons do not call anything: the
+sample only keeps what was done in memory for the visit.
+
+## 2. Assistant panel in an admin page (`review-panel`)
+
+A panel inside an existing page. Only the panel is drawn by the runtime; the rest of the page is untouched.
+
+![Assistant panel](../docs/images/review-panel.jpg)
+
+What to try: **Review submitted rows** → press a finding (it becomes the heading) → **Other findings**
+(the heading goes back to its place in the list).
+
+## 3. Analytics assistant (`dashboard`)
+
+![Analytics assistant](../docs/images/dashboard.jpg)
+
+What to try: **Last 30 days** (the tiles keep their place while their numbers change) → press a tile
+(it becomes the heading) → **… by region** (the chart area stays put while its content changes).
+
+## 4. Shopping assistant (`shop`)
+
+One product is a card, a detail heading and a cart line. What to try: **Under $100** → press a card →
+**Compare …** → **Add … to cart**.
+
+## 5. Customer support (`vanilla`, in Korean) and React (`react`)
+
+The original demo with the default catalog, prefetching and a panel that shows every matching score,
+and the same matching with React components.
+
+## How a sample is put together
+
+| File | What it holds |
+|---|---|
+| `catalog.js` | The components the AI may use, `typePairs` (which different types may be the same thing), the skeleton screen |
+| `agent.js` | What the AI answers. A mock here; `examples/llm` shows a real model |
+| `main.js` | One call to `boot()` from `shared/harness.js` |
+| `index.html` | The page around the stage, and the sample's own styles |
+
+`shared/` holds what the samples have in common: the harness, the common components (`parts.js`),
+the mock agent and the base stylesheet.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopping assistant · semantic-morph sample</title>
+<link rel="stylesheet" href="../shared/sample.css">
+<style>
+.sh-swatch { display: block; border-radius: var(--r-field); background: linear-gradient(135deg, hsl(var(--hue) 70% 62%), hsl(calc(var(--hue) + 40) 70% 46%)); }
+.sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sh-card { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 10px; }
+.sh-card[data-say]:hover { border-color: var(--rule-strong); }
+.sh-card .sh-swatch { height: 84px; margin-bottom: 6px; }
+.sh-name { font-weight: 700; }
+.sh-meta { font-size: 12px; color: var(--ink-3); }
+.sh-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sh-detail { display: flex; align-items: center; gap: 14px; background: var(--sheet-2); border-radius: var(--r-inner); padding: 14px 16px; }
+.sh-detail .sh-swatch { width: 64px; height: 64px; flex: none; }
+.sh-detail div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sh-detail strong { font-size: 20px; letter-spacing: -.01em; }
+.sh-detail .sh-price { font-size: 20px; }
+.sh-compare { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sh-compare th, .sh-compare td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+.sh-compare thead th { font-size: 13px; color: var(--ink-2); }
+.sh-compare tbody th { font-weight: 400; color: var(--ink-3); }
+.sh-compare td { font-variant-numeric: tabular-nums; }
+.sh-lines { display: grid; gap: 8px; }
+.sh-lines:empty { display: none; }
+.sh-line { display: flex; align-items: center; gap: 12px; border: 1px solid var(--rule); border-radius: var(--r-field); padding: 8px 12px; }
+.sh-line .sh-swatch { width: 32px; height: 32px; flex: none; border-radius: 8px; }
+.sh-line .sh-name { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <p class="crumbs"><a href="../" data-ko="← 샘플 목록">← All samples</a></p>
+  <p class="note" data-ko="샘플입니다. 상품과 가격은 지어낸 것이고 AI 응답은 미리 적어 둔 것입니다.">A sample. Products and prices are made up and the AI answers are canned.</p>
+  <article class="sheet">
+    <div id="stage" class="stage" aria-live="polite"></div>
+  </article>
+  <details class="lab" id="lab" open></details>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

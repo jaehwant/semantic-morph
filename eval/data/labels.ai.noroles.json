@@ -1,0 +1,690 @@
+{
+ "support-ko-1": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    0
+   ],
+   [
+    6,
+    7
+   ]
+  ]
+ },
+ "support-ko-2": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    0
+   ],
+   [
+    7,
+    7
+   ]
+  ]
+ },
+ "support-ko-3": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    7,
+    6
+   ]
+  ]
+ },
+ "support-ko-4": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    0
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    6
+   ]
+  ]
+ },
+ "support-ko-5": {
+  "reviewed": true,
+  "links": [
+   [
+    6,
+    6
+   ]
+  ]
+ },
+ "support-ko-6": {
+  "reviewed": true,
+  "links": [
+   [
+    1,
+    1
+   ],
+   [
+    6,
+    5
+   ]
+  ]
+ },
+ "support-ko-7": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    0
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    5,
+    4
+   ]
+  ]
+ },
+ "support-ko-8": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    6
+   ]
+  ]
+ },
+ "support-en-1": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    0
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    6,
+    8
+   ]
+  ]
+ },
+ "support-en-2": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    0
+   ],
+   [
+    7,
+    7
+   ],
+   [
+    8,
+    8
+   ]
+  ]
+ },
+ "support-en-3": {
+  "reviewed": true,
+  "links": [
+   [
+    7,
+    7
+   ],
+   [
+    8,
+    8
+   ]
+  ]
+ },
+ "support-en-4": {
+  "reviewed": true,
+  "links": [
+   [
+    0,
+    0
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    8,
+    9
+   ]
+  ]
+ },
+ "support-en-5": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    1
+   ],
+   [
+    8,
+    6
+   ],
+   [
+    9,
+    7
+   ]
+  ]
+ },
+ "support-en-6": {
+  "reviewed": true,
+  "links": [
+   [
+    6,
+    7
+   ],
+   [
+    7,
+    8
+   ]
+  ]
+ },
+ "support-en-7": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    0
+   ],
+   [
+    7,
+    7
+   ],
+   [
+    8,
+    8
+   ]
+  ]
+ },
+ "support-en-8": {
+  "reviewed": true,
+  "links": [
+   [
+    7,
+    5
+   ],
+   [
+    8,
+    6
+   ]
+  ]
+ },
+ "shop-ko-1": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    8,
+    9
+   ]
+  ]
+ },
+ "shop-ko-2": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    0
+   ],
+   [
+    8,
+    5
+   ],
+   [
+    9,
+    6
+   ]
+  ]
+ },
+ "shop-ko-3": {
+  "reviewed": true,
+  "links": [
+   [
+    0,
+    0
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    6
+   ]
+  ]
+ },
+ "shop-ko-4": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    0
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    6,
+    6
+   ]
+  ]
+ },
+ "shop-ko-5": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    5
+   ]
+  ]
+ },
+ "shop-ko-6": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    2
+   ],
+   [
+    5,
+    7
+   ]
+  ]
+ },
+ "shop-ko-7": {
+  "reviewed": true,
+  "links": [
+   [
+    7,
+    4
+   ]
+  ]
+ },
+ "shop-ko-8": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    5
+   ]
+  ]
+ },
+ "shop-en-1": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    8,
+    9
+   ]
+  ]
+ },
+ "shop-en-2": {
+  "reviewed": true,
+  "links": [
+   [
+    3,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    8,
+    2
+   ],
+   [
+    9,
+    8
+   ]
+  ]
+ },
+ "shop-en-3": {
+  "reviewed": true,
+  "links": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    7,
+    6
+   ],
+   [
+    8,
+    7
+   ]
+  ]
+ },
+ "shop-en-4": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    0
+   ],
+   [
+    7,
+    7
+   ]
+  ]
+ },
+ "shop-en-5": {
+  "reviewed": true,
+  "links": [
+   [
+    7,
+    7
+   ]
+  ]
+ },
+ "shop-en-6": {
+  "reviewed": true,
+  "links": [
+   [
+    7,
+    6
+   ]
+  ]
+ },
+ "shop-en-7": {
+  "reviewed": true,
+  "links": [
+   [
+    6,
+    5
+   ]
+  ]
+ },
+ "shop-en-8": {
+  "reviewed": true,
+  "links": [
+   [
+    1,
+    0
+   ],
+   [
+    5,
+    5
+   ]
+  ]
+ },
+ "dash-ko-1": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    0
+   ],
+   [
+    8,
+    5
+   ]
+  ]
+ },
+ "dash-ko-2": {
+  "reviewed": true,
+  "links": [
+   [
+    1,
+    0
+   ],
+   [
+    5,
+    6
+   ]
+  ]
+ },
+ "dash-ko-3": {
+  "reviewed": true,
+  "links": [
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    4
+   ]
+  ]
+ },
+ "dash-ko-4": {
+  "reviewed": true,
+  "links": [
+   [
+    0,
+    0
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ },
+ "dash-ko-5": {
+  "reviewed": true,
+  "links": [
+   [
+    6,
+    8
+   ]
+  ]
+ },
+ "dash-ko-6": {
+  "reviewed": true,
+  "links": [
+   [
+    8,
+    5
+   ]
+  ]
+ },
+ "dash-ko-7": {
+  "reviewed": true,
+  "links": [
+   [
+    1,
+    1
+   ],
+   [
+    5,
+    5
+   ]
+  ]
+ },
+ "dash-ko-8": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    0
+   ],
+   [
+    5,
+    5
+   ]
+  ]
+ },
+ "dash-en-1": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    0
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    7,
+    9
+   ]
+  ]
+ },
+ "dash-en-2": {
+  "reviewed": true,
+  "links": [
+   [
+    1,
+    0
+   ],
+   [
+    7,
+    5
+   ],
+   [
+    8,
+    6
+   ],
+   [
+    9,
+    7
+   ]
+  ]
+ },
+ "dash-en-3": {
+  "reviewed": true,
+  "links": [
+   [
+    0,
+    0
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    7,
+    6
+   ]
+  ]
+ },
+ "dash-en-4": {
+  "reviewed": true,
+  "links": [
+   [
+    4,
+    0
+   ],
+   [
+    6,
+    6
+   ]
+  ]
+ },
+ "dash-en-5": {
+  "reviewed": true,
+  "links": [
+   [
+    6,
+    9
+   ]
+  ]
+ },
+ "dash-en-6": {
+  "reviewed": true,
+  "links": [
+   [
+    8,
+    5
+   ],
+   [
+    9,
+    6
+   ]
+  ]
+ },
+ "dash-en-7": {
+  "reviewed": true,
+  "links": [
+   [
+    2,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    6,
+    5
+   ]
+  ]
+ },
+ "dash-en-8": {
+  "reviewed": true,
+  "links": [
+   [
+    5,
+    7
+   ]
+  ]
+ }
+}

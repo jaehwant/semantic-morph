@@ -1,5 +1,10 @@
 # semantic-morph
 
+[![test](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml/badge.svg)](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+**[Live demo](https://jaehwant.github.io/semantic-morph/)** · [한국어 데모](https://jaehwant.github.io/semantic-morph/examples/?lang=ko)
+
 **When an AI recomposes the screen, the things that are still the same should move, not vanish.**
 semantic-morph is a small matching layer that finds which elements of two AI-generated screens are the same thing, and morphs them with the browser's View Transitions API.
 
@@ -36,7 +41,7 @@ The home itself is not a fixed layout either: its order and sizes follow the vis
 |---|---|
 | ![Assistant panel](docs/images/review-panel.jpg) | ![Analytics assistant](docs/images/dashboard.jpg) |
 
-Run them locally with `npm run dev`, and see [examples/README.md](examples/README.md) for what to click.
+Try them in the [live demo](https://jaehwant.github.io/semantic-morph/), or run them locally with `npm run dev`, and see [examples/README.md](examples/README.md) for what to click.
 
 > **Status: pre-release prototype.** It is not on npm yet, and the API may change.
 

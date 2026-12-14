@@ -9,6 +9,7 @@ First version prepared for npm. Pre-1.0: the API may change.
 - Roles in any script (Korean, Japanese, …) keep distinct transition names; roles are compared by that name
 - Malformed model output (non-array block lists, non-object blocks, non-string text or roles) is skipped instead of throwing
 - `show()` calls run in order; a newer call cuts the running morph short; an error thrown while rendering reaches the caller and leaves the screen as it was
+- Paired elements keep their own size during a morph (text is no longer stretched when a narrow element becomes a wide one)
 - Transition styles apply only to semantic-morph's own elements (`view-transition-class`), and the stage animates instead of the whole page
 - React adapter: transitions run one at a time and only the newest `spec` is shown next
 - Types for `semantic-morph/match`

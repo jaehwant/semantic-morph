@@ -96,7 +96,7 @@ One product is a card, a detail heading and a cart line. What to try: **Under $1
 
 ## 5. Customer support (`vanilla`, in Korean) and React (`react`)
 
-The original demo with the default catalog, prefetching and a panel that shows every matching score,
+A demo with the default catalog, prefetching and a panel that shows every matching score,
 and the same matching with React components.
 
 ## How a sample is put together

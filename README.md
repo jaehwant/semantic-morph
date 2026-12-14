@@ -96,18 +96,33 @@ import 'semantic-morph/transitions.css'; // or load it with a <link> tag
 
 const rt = createRuntime(document.getElementById('stage'), {
   onSay: async (text, sourceEl) => {
-    const spec = await askYourModel(text); // your code: returns a screen description
-    await rt.show(spec, { source: sourceEl });
+    // your server asks the model (next section) and returns a screen description
+    current = await fetch('/screen', { method: 'POST', body: JSON.stringify({ text, current }) }).then((r) => r.json());
+    await rt.show(current, { source: sourceEl });
   },
   onRender: (spec, { pairs, continuity }) => {},
   // optional: catalog, typePairs, weights, labels
 });
 
-await rt.show(firstSpec);
+let current = null;
 rt.blockOf(element); // rendered element → the block it came from
 ```
 
 `createRuntime` uses `defaultCatalog` and `defaultTypePairs` unless you pass your own. `show(spec, { intent, source })` renders the screen and morphs the matched elements. `intent` overrides `spec.transition`.
+
+### Telling the model the format
+
+```js
+import { screenPrompt, screenSchema, userMessage } from 'semantic-morph/prompt';
+
+const system = screenPrompt();  // what a screen is, the components, and how to use `role`
+const schema = screenSchema();  // JSON schema of one screen, for the model's structured-output option
+const user = userMessage({ text, current, brief: 'An order-tracking app' });
+```
+
+These are plain strings and objects, so they work with any model that can return JSON. Pass `{ components }` to both when you use your own catalog. The paragraph that teaches `role` is also exported on its own as `ROLE_GUIDE`. [`examples/llm/generate.js`](examples/llm/generate.js) is a complete call to a real model.
+
+A single HTML file that runs with no build step and no model: [`examples/quickstart/index.html`](examples/quickstart/index.html). AI coding agents: start from [docs/agent-guide.md](docs/agent-guide.md) ([llms.txt](llms.txt)).
 
 ### React
 
@@ -218,6 +233,7 @@ The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it call
 | [`examples/review-panel`](examples/review-panel) | An assistant panel inside an existing admin page. Only the panel morphs. A pressed finding becomes the heading of its detail. The AI picks link names from a whitelist instead of writing URLs. |
 | [`examples/shop`](examples/shop) | A shopping assistant. One product is a card, a detail heading and a cart line, and morphs between the three. Cards that survive a filter move to their new place. |
 | [`examples/dashboard`](examples/dashboard) | An analytics assistant. Metric tiles keep their identity when the date range changes their values, and open into a chart whose area stays put. |
+| [`examples/quickstart`](examples/quickstart) | One HTML file to copy: three orders, one opens into its detail and back. No build step, no model. |
 | [`examples/vanilla`](examples/vanilla) | Customer support with the default catalog (in Korean). Optimistic transition, prefetch, and a panel that shows every matching score. |
 | [`examples/react`](examples/react) | The same matching with React components. |
 | [`examples/llm`](examples/llm) | A small server that asks a real LLM for the screen description (`npm run dev:llm`, needs an API key in your environment). |
@@ -233,11 +249,13 @@ Each sample is three files: `catalog.js` (the components the AI may use), `agent
 | `packages/core/src/catalog.js` | Default component catalog (plain DOM), `defaultTypePairs`, `defaultSkeleton`, `defaultLabels` |
 | `packages/core/src/runtime.js` | Browser runtime: renders with the catalog and morphs with the View Transitions API |
 | `packages/core/src/transitions.css` | Animations for each transition intent |
+| `packages/core/src/prompt.js` | Pure logic: system prompt, reply JSON schema and user message for the model |
 | `packages/core/src/index.js`, `index.d.ts` | Public exports and TypeScript types |
 | `packages/react/src/index.js` | React adapter: `<MorphStage>`, `planTransition` |
 | `examples/` | Runnable examples |
 | `eval/` | Evaluation tools and data |
-| `docs/` | Technical report (in Korean) and images |
+| `docs/` | Guide for AI agents, technical report (in Korean), images |
+| `llms.txt`, `AGENTS.md` | Entry points for AI tools that read or use this repository |
 
 ## Limitations
 

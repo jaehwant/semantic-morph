@@ -1,12 +1,12 @@
 import { createRuntime, skeletonSpec, defaultSkeleton } from '../../packages/core/src/index.js';
 import { respond as mockRespond } from './agent.js';
 
-// ?agent=llm 이면 로컬 서버(examples/llm/server.js)를 거쳐 실제 Claude가 화면을 만든다.
+// With ?agent=llm, real Claude builds the screens through the local server (examples/llm/server.js).
 const useLLM = new URLSearchParams(location.search).get('agent') === 'llm';
 async function llmRespond(text, current) {
   const res = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, current }) });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `서버 오류 ${res.status}`);
+  if (!res.ok) throw new Error(body.error || `Server error ${res.status}`);
   return body.spec;
 }
 const respond = useLLM ? llmRespond : mockRespond;
@@ -28,7 +28,7 @@ let current = null;
 let busy = false;
 let index = 0;
 
-// 데모: AI가 role을 하나도 안 붙였다고 가정하고, 자동 추론만으로 전환
+// Demo: assume the AI assigned no roles and transition by inference alone
 const withoutRoles = (blocks) => blocks.map(({ role, ...b }) => (b.children ? { ...b, children: withoutRoles(b.children) } : b));
 const prepare = (spec) => (stripRoles.checked ? { ...spec, blocks: withoutRoles(spec.blocks) } : spec);
 
@@ -53,8 +53,8 @@ const rt = createRuntime(stage, {
   },
 });
 
-// ── 프리페치: 사용자가 누를 것 같은 요소에 올리면 다음 화면을 미리 요청해 둔다 ──
-const cache = new Map(); // "현재화면|말" → { promise, done }
+// ── Prefetch: when the user hovers something they may press, request the next screen ahead ──
+const cache = new Map(); // "currentScreen|said" → { promise, done }
 const keyOf = (text) => `${current?.id}|${text}`;
 
 function fetchSpec(text, via = 'click') {
@@ -62,7 +62,7 @@ function fetchSpec(text, via = 'click') {
   if (prefetchOn.checked && cache.has(key)) return cache.get(key);
   const entry = { done: false, via };
   entry.promise = respond(text, current, { delay: +delayInput.value }).then((spec) => { entry.done = true; return spec; });
-  entry.promise.catch(() => cache.delete(key)); // 실패한 요청은 저장해 두지 않는다
+  entry.promise.catch(() => cache.delete(key)); // do not keep failed requests
   if (prefetchOn.checked) cache.set(key, entry);
   return entry;
 }
@@ -77,26 +77,26 @@ function prefetch(e) {
 }
 stage.addEventListener('pointerover', prefetch);
 stage.addEventListener('focusin', prefetch);
-// 모바일 1: 손가락이 닿는 순간 요청 시작 (손을 떼어 click이 될 때까지의 시간을 번다)
+// Mobile 1: start the request on touch down (gains the time until lift-off becomes a click)
 stage.addEventListener('pointerdown', prefetch);
 
-// 모바일 2: hover가 없으니, 화면에 보이는 후보 중 앞쪽 몇 개를 브라우저가 한가할 때 미리 요청
+// Mobile 2: no hover, so prefetch the first few visible candidates when the browser is idle
 const autoPrefetch = $('opt-auto');
-autoPrefetch.checked = matchMedia('(hover: none)').matches; // 터치 기기에서 기본으로 켬
-const AUTO_MAX = 2; // 화면당 자동 요청 상한 (실제 AI라면 비용과 직결)
+autoPrefetch.checked = matchMedia('(hover: none)').matches; // on by default on touch devices
+const AUTO_MAX = 2; // max auto requests per screen (a direct cost with a real AI)
 const saveData = () => navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '');
 const whenIdle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1000 }) : setTimeout(f, 200));
 let observer = null;
 
 function scheduleAutoPrefetch() {
   observer?.disconnect();
-  if (!prefetchOn.checked || !autoPrefetch.checked || saveData()) return; // 데이터 절약 모드·느린 망이면 하지 않음
+  if (!prefetchOn.checked || !autoPrefetch.checked || saveData()) return; // skip on data saver or slow networks
   const visible = new Set();
   let used = 0;
   let timer;
   const run = () => whenIdle(() => {
     if (busy) return;
-    for (const n of stage.querySelectorAll('[data-say]')) { // DOM 순서 = 화면 위쪽부터
+    for (const n of stage.querySelectorAll('[data-say]')) { // DOM order = top of the screen first
       if (used >= AUTO_MAX) break;
       if (!visible.has(n) || cache.has(keyOf(n.dataset.say))) continue;
       fetchSpec(n.dataset.say, 'auto');
@@ -106,13 +106,13 @@ function scheduleAutoPrefetch() {
   observer = new IntersectionObserver((entries) => {
     entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
     clearTimeout(timer);
-    timer = setTimeout(run, 300); // 스크롤이 멈춘 뒤에만
+    timer = setTimeout(run, 300); // only after scrolling stops
   }, { threshold: 0.6 });
   stage.querySelectorAll('[data-say]').forEach((n) => observer.observe(n));
 }
 autoPrefetch.addEventListener('change', scheduleAutoPrefetch);
 
-// ── 낙관적 전환: AI 응답 전에, 알고 있는 것만으로 다음 화면의 골격을 먼저 보여 준다 ──
+// ── Optimistic transition: before the AI answers, show the next screen's skeleton from what is already known ──
 const SKELETON_OPTIONS = { ...defaultSkeleton, tail: [{ type: 'Input', role: 'primaryInput', props: { placeholder: 'AI가 화면을 구성하는 중…' } }] };
 const skeletonFor = (text, source) => skeletonSpec(text, rt.blockOf(source), SKELETON_OPTIONS);
 
@@ -132,11 +132,11 @@ async function say(text, source) {
     const spec = await entry.promise;
     const full = performance.now() - t0;
     history.pushState({ spec, i: ++index }, '');
-    rt.show(prepare(spec), first == null ? { source } : {}); // 애니메이션이 끝날 때까지 입력을 막지 않는다
+    rt.show(prepare(spec), first == null ? { source } : {}); // do not block input until the animation ends
     timing.textContent = `첫 반응 ${Math.round(first ?? full)}ms · 완성 ${Math.round(full)}ms`
       + (entry.via !== 'click' ? ` (프리페치${ready ? ' 적중' : ' 진행 중이던 요청 사용'}: ${VIA[entry.via]})` : '');
   } catch (error) {
-    // AI 호출이 실패하면 골격 화면에서 원래 화면으로 되돌린다.
+    // If the AI call fails, go back from the skeleton screen to the original one.
     if (first != null && current) rt.show(prepare(current), { intent: 'back' });
     timing.textContent = `실패: ${error.message}`;
   } finally {
@@ -145,7 +145,7 @@ async function say(text, source) {
   }
 }
 
-// 브라우저 뒤로/앞으로도 같은 모핑 전환을 쓴다.
+// Browser back/forward use the same morph transition.
 addEventListener('popstate', (e) => {
   if (!e.state?.spec) return;
   const intent = e.state.i < index ? 'back' : 'drill';
@@ -166,7 +166,7 @@ prefetchOn.addEventListener('change', () => { cache.clear(); scheduleAutoPrefetc
 showDelay();
 
 if (useLLM) {
-  // 실제 AI에서는 프리페치 한 건이 API 호출 한 번이라 기본으로 끈다. 지연 슬라이더는 모의 AI 전용이다.
+  // With a real AI each prefetch is one API call, so it is off by default. The delay slider is for the mock AI only.
   prefetchOn.checked = false;
   autoPrefetch.checked = false;
   delayInput.disabled = true;

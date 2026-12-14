@@ -4,6 +4,8 @@
 
 First version prepared for npm. Pre-1.0: the API may change.
 
+- Prompt helpers (`semantic-morph/prompt`): `screenPrompt`, `screenSchema`, `userMessage`, `ROLE_GUIDE`, for the default catalog or your own components
+- For AI tools: `llms.txt`, `docs/agent-guide.md`, `AGENTS.md`, and a one-file quick start (`examples/quickstart`)
 - Roles in any script (Korean, Japanese, …) keep distinct transition names; roles are compared by that name
 - Malformed model output (non-array block lists, non-object blocks, non-string text or roles) is skipped instead of throwing
 - `show()` calls run in order; a newer call cuts the running morph short; an error thrown while rendering reaches the caller and leaves the screen as it was

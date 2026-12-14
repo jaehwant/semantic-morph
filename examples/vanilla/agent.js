@@ -1,5 +1,5 @@
-// 모의 AI 에이전트: 사용자 말과 현재 화면을 받아 "다음 화면 기술(DSL)"을 돌려준다.
-// 실제 서비스에서는 이 함수만 LLM 호출로 바꾸면 된다 (README의 '실제 AI 연결' 참고).
+// Mock AI agent: takes what the user said and the current screen, returns the "next screen spec (DSL)".
+// In a real service, just replace this function with an LLM call (see the README on connecting a real AI).
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -44,7 +44,7 @@ const home = () => ({
   ],
 });
 
-// Q&A 카드(nav-qna)가 이 화면의 머리말로 "늘어나며" 이어진다.
+// The Q&A card (nav-qna) "grows" into this screen's header.
 const qna = () => ({
   id: 'qna',
   transition: 'drill',
@@ -56,7 +56,7 @@ const qna = () => ({
   ],
 });
 
-// 고른 FAQ 카드가 질문 말풍선으로 모핑되도록 같은 role을 준다.
+// Give the same role so the picked FAQ card morphs into the question bubble.
 const answer = (text) => {
   const faqIndex = FAQ.findIndex((f) => f.q === text);
   const found = ANSWERS.find((a) => a.match.test(text));
@@ -123,7 +123,7 @@ const account = () => ({
 });
 
 export async function respond(text, current, { delay = 0 } = {}) {
-  await wait(delay); // AI 응답 지연 흉내
+  await wait(delay); // simulate AI response delay
   const t = text.trim().toLowerCase();
   if (/^(홈|처음|메인|home)|홈으로/.test(t)) return home();
   if (/^(q&a|qna|faq|질문|문의)$/.test(t)) return qna();

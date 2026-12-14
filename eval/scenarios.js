@@ -1,6 +1,6 @@
-// 평가용 시나리오: 도메인 3종 × 언어 2종. 각 단계마다 실제 모델이 다음 화면을 만든다.
-// 단계는 사용자가 직접 한 말(문자열)이거나, 지금 화면에서 누를 수 있는 요소를 고르는 { press } 다.
-//   { press: 0 } 첫 번째 카드/칩,  { press: -1 } 마지막 카드/칩 (보통 돌아가기)
+// Eval scenarios: 3 domains × 2 languages. At each step a real model builds the next screen.
+// A step is either what the user says (a string) or { press }, which picks a pressable element on the current screen.
+//   { press: 0 } first card/chip,  { press: -1 } last card/chip (usually go back)
 export const SCENARIOS = [
   {
     id: 'support-ko', domain: 'support', lang: 'ko',

@@ -70,14 +70,14 @@ button, input { font: inherit; color: inherit; }
 .list li + li { border-top: 1px solid var(--line); }
 .list .meta { color: var(--muted); }
 
-/* AI가 생각하는 동안 위쪽 진행 막대 */
+/* Top progress bar while the AI is thinking */
 body.thinking::before {
   content: ""; position: fixed; inset: 0 0 auto 0; height: 3px; background: var(--accent);
   animation: think 1s ease-in-out infinite; transform-origin: left;
 }
 @keyframes think { 0% { transform: scaleX(0); } 60% { transform: scaleX(.8); } 100% { transform: scaleX(1); opacity: 0; } }
 
-/* DSL 패널 */
+/* DSL panel */
 #dsl {
   width: 380px; flex-shrink: 0; position: sticky; top: 24px; align-self: flex-start;
   max-height: calc(100vh - 48px); overflow: auto;
@@ -96,7 +96,7 @@ body.thinking::before {
   background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums;
 }
 
-/* 자리 표시 (AI 응답 대기) */
+/* Placeholder (waiting for the AI) */
 .skeleton { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
 .skeleton span { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--line), var(--bg), var(--line)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 .skeleton span:nth-child(2) { width: 80%; }

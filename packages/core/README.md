@@ -28,6 +28,35 @@ const { pairs, continuity } = matchElements(prev, next, { anchor: prev[2], typeP
 | `WEIGHTS` | Default weights. Pass your own through the `weights` option |
 | `typePairs` option | Table of cross-type pairs that may be linked. The core has no default; the table for the default catalog is `defaultTypePairs` |
 
+## Telling the model the format (no DOM, no SDK)
+
+```js
+import { screenPrompt, screenSchema, userMessage } from 'semantic-morph/prompt';
+
+const system = screenPrompt();  // what a screen is, the components, and how to use `role`
+const schema = screenSchema();  // JSON schema of one screen, for the model's structured-output option
+const user = userMessage({ text: 'where is my order?', current: currentScreenOrNull, brief: 'An order-tracking app' });
+```
+
+| API | Description |
+|---|---|
+| `screenPrompt({ components, roles })` | System prompt. `components` describes your catalog to the model (default: `defaultComponents`, which describes `defaultCatalog`) |
+| `screenSchema({ components, roles, transitions })` | JSON schema of one screen |
+| `userMessage({ text, current, brief })` | User message for one turn. Pass the screen now shown as `current` so the model can reuse its roles |
+| `ROLE_GUIDE` | The paragraph that teaches a model to write `role`. Add it to your own system prompt if you do not use `screenPrompt` |
+
+A component is described as `{ description, props, children, shape, nested }`. Prop types are `'string'`, `'number'`, `'boolean'`, `'string[]'`, `'number[]'` (add `?` for optional) or a JSON schema:
+
+```js
+const components = {
+  Column: { children: ['Task'], description: 'a column of tasks.' },
+  Task: { props: { title: 'string', due: 'string?' }, nested: true, description: 'one task. Only inside a Column.' },
+};
+screenPrompt({ components }); screenSchema({ components });
+```
+
+The same functions are exported from `semantic-morph`. A step-by-step guide written for AI coding agents: https://github.com/jaehwant/semantic-morph/blob/main/docs/agent-guide.md
+
 ## Browser runtime (plain DOM)
 
 ```js
@@ -62,4 +91,4 @@ rt.blockOf(element); // rendered element → the screen-description block it cam
 - While a morph runs (0.55 s by default) the page does not receive clicks: a document-wide view transition shows snapshots in place of the page. `pointer-events: none` on the transition layer did not change this in Chrome 156. Keep morphs short; `show()` called again during a morph cuts it short.
 - Browsers: same-document view transitions (Chrome/Edge 111, Safari 18.0, Firefox 144). The timing and the intent animations also need `view-transition-class` (Chrome/Edge 125, Safari 18.2, Firefox 144); older versions morph with the browser's default timing. Without view transitions, or with reduced motion on, the screen changes with no animation.
 - `show()` calls run in order. A call made while a morph is running cuts that morph short. If a component throws while rendering, `show()` rejects and the screen stays as it was.
-- TypeScript types: `src/index.d.ts` and `src/match.d.ts`, written by hand and compiled against the documented usage in CI.
+- TypeScript types: `src/index.d.ts`, `src/prompt.d.ts` and `src/match.d.ts`, written by hand and compiled against the documented usage in CI.

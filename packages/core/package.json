@@ -13,6 +13,10 @@
       "types": "./src/match.d.ts",
       "default": "./src/match.js"
     },
+    "./prompt": {
+      "types": "./src/prompt.d.ts",
+      "default": "./src/prompt.js"
+    },
     "./transitions.css": "./src/transitions.css"
   },
   "files": [
@@ -45,7 +49,10 @@
     "ui",
     "animation",
     "morph",
-    "a2ui"
+    "a2ui",
+    "llm",
+    "json-ui",
+    "structured-output"
   ],
   "publishConfig": {
     "access": "public"

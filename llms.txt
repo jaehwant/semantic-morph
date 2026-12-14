@@ -1,0 +1,30 @@
+# semantic-morph
+
+> A small JavaScript library for generative UI. A model writes each screen as JSON blocks from a component catalog; semantic-morph finds which elements of two consecutive screens are the same thing (by an optional `role`, or by inference) and morphs them with the browser's View Transitions API instead of replacing the whole screen. Core has no dependencies; a React adapter is separate. Apache-2.0. Pre-1.0.
+
+Packages: `semantic-morph` (matching, DOM runtime, prompt and JSON-schema helpers in `semantic-morph/prompt`) and `semantic-morph-react` (`<MorphStage>`).
+Minimal use: `createRuntime(stageElement, { onSay }).show(screenSpec)`; on the server `screenPrompt()`, `screenSchema()`, `userMessage({ text, current })`.
+
+## Docs
+
+- [Guide for AI agents](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/docs/agent-guide.md): when to use it, install, the four integration steps, the screen format, mistakes to avoid, limits
+- [README](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/README.md): why, how matching works, evaluation results, limitations
+- [Core API](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/packages/core/README.md): matching functions, runtime, catalog entries, styles
+- [React adapter](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/packages/react/README.md): `<MorphStage>`, catalog components, limits
+
+## Types
+
+- [Core types](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/packages/core/src/index.d.ts): every export with doc comments
+- [Prompt helper types](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/packages/core/src/prompt.d.ts)
+- [React types](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/packages/react/src/index.d.ts)
+
+## Examples
+
+- [Quick start, one HTML file](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/examples/quickstart/index.html): runs as is, no build step, no model
+- [Calling a real model](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/examples/llm/generate.js): structured output with the prompt and schema helpers
+- [Live samples](https://jaehwant.github.io/semantic-morph/examples/): work home, assistant panel, shop, analytics, React
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/CHANGELOG.md)
+- [Technical report (Korean)](https://raw.githubusercontent.com/jaehwant/semantic-morph/main/docs/tech-report.md)

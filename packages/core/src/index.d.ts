@@ -153,3 +153,5 @@ export const defaultTypePairs: TypePairs;
 export const defaultSkeleton: Required<Pick<SkeletonOptions, 'keep' | 'echo' | 'tail'>>;
 export const defaultLabels: Labels;
 export function h(tag: string, attrs?: Record<string, unknown>, children?: unknown): HTMLElement;
+
+export * from './prompt.js';

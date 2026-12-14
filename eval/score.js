@@ -1,10 +1,10 @@
-// 평가 채점 (순수 로직). 사람이 표시한 "이어져야 할 쌍"과 매칭 결과를 비교한다.
+// Eval scoring (pure logic). Compares match results with the human-labeled "pairs that should link".
 import { describeBlocks, matchElements, defaultCatalog, defaultTypePairs } from '../packages/core/src/index.js';
 
 const strip = (blocks) => blocks.map(({ role, ...b }) => (b.children ? { ...b, children: strip(b.children) } : b));
 const key = (a, b) => `${a}>${b}`;
 
-// 지금 화면에서 누를 수 있는 것들. element는 describeBlocks 목록에서의 위치다(앵커로 쓴다).
+// What can be pressed on the current screen. element is the index in the describeBlocks list (used as the anchor).
 export function pressables(spec, catalog = defaultCatalog) {
   const elems = describeBlocks(spec.blocks, catalog);
   const out = [];
@@ -15,7 +15,7 @@ export function pressables(spec, catalog = defaultCatalog) {
   return out;
 }
 
-// 한 화면 쌍에 대해 매칭을 돌려 "이전 위치>새 위치" 집합을 만든다.
+// Run matching on one screen pair and build a set of "prev index>next index".
 export function predict(pair, { noRoles = false, explicitOnly = false, options = {} } = {}) {
   const prev = describeBlocks(noRoles ? strip(pair.prev.blocks) : pair.prev.blocks, defaultCatalog);
   const next = describeBlocks(noRoles ? strip(pair.next.blocks) : pair.next.blocks, defaultCatalog);
@@ -25,9 +25,9 @@ export function predict(pair, { noRoles = false, explicitOnly = false, options =
 }
 
 export const CONDITIONS = [
-  { id: 'explicit', label: '모델이 붙인 role만', opts: { explicitOnly: true } },
-  { id: 'full', label: 'role + 추론 (기본 동작)', opts: {} },
-  { id: 'inferred', label: 'role 제거, 추론만', opts: { noRoles: true } },
+  { id: 'explicit', label: 'model roles only', opts: { explicitOnly: true } },
+  { id: 'full', label: 'roles+inference (default)', opts: {} },
+  { id: 'inferred', label: 'no roles, inference only', opts: { noRoles: true } },
 ];
 
 const ratio = (a, b) => (b ? a / b : null);
@@ -44,9 +44,9 @@ export function score(pairs, labels, options = {}) {
       gold += g.size; predicted += pred.size;
       for (const k of pred) {
         if (g.has(k)) hit++;
-        else if (c.id === 'full') mistakes.push({ pair: p.id, kind: '잘못 이음', link: k });
+        else if (c.id === 'full') mistakes.push({ pair: p.id, kind: 'wrong link', link: k });
       }
-      if (c.id === 'full') for (const k of g) if (!pred.has(k)) mistakes.push({ pair: p.id, kind: '놓침', link: k });
+      if (c.id === 'full') for (const k of g) if (!pred.has(k)) mistakes.push({ pair: p.id, kind: 'missed', link: k });
     }
     const precision = ratio(hit, predicted), recall = ratio(hit, gold);
     results[c.id] = { label: c.label, hit, predicted, gold, precision, recall, f1: precision && recall ? (2 * precision * recall) / (precision + recall) : null };
@@ -54,21 +54,21 @@ export function score(pairs, labels, options = {}) {
   return { reviewedPairs: reviewed.length, results, mistakes };
 }
 
-// 모델이 role을 얼마나 붙였는지 (사람의 표시 없이도 계산된다)
+// How many roles the model assigned (computable without human labels)
 export function roleStats(pairs) {
   let elements = 0, withRole = 0;
   const started = new Set();
   const count = (spec) => { for (const e of describeBlocks(spec.blocks, defaultCatalog)) { elements++; if (e.role) withRole++; } };
   for (const p of pairs) {
-    // 한 쌍의 next는 다음 쌍의 prev와 같은 화면이라, prev는 시나리오의 첫 쌍에서만 센다.
+    // A pair's next is the same screen as the following pair's prev, so prev is counted only in a scenario's first pair.
     if (!started.has(p.scenario)) { started.add(p.scenario); count(p.prev); }
     count(p.next);
   }
   return { elements, withRole, coverage: ratio(withRole, elements) };
 }
 
-// 사람의 표시 없이 셀 수 있는 것: 연결 개수와, 누른 요소가 다음 화면의 무언가로 이어졌는지.
-// "이어졌다"일 뿐 "맞게 이었다"는 아니다.
+// Countable without human labels: number of links, and whether the pressed element linked to something on the next screen.
+// That means "linked", not "linked correctly".
 export function autoStats(pairs) {
   let explicit = 0, inferred = 0, stripped = 0, anchors = 0, anchorLinked = 0, anchorLinkedStripped = 0;
   const from = (set) => new Set([...set].map((k) => +k.split('>')[0]));

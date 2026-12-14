@@ -59,3 +59,11 @@ const bad: Block = { props: {} };
 // @ts-expect-error unknown weight
 matchElements(prev, next, { weights: { nope: 1 } });
 void bad;
+
+// semantic-morph/prompt
+import { screenPrompt, screenSchema, userMessage, ROLE_GUIDE, type Components } from 'semantic-morph/prompt';
+const mine: Components = { Task: { props: { title: 'string', done: 'boolean?' }, description: 'one task' } };
+const sys: string = screenPrompt({ components: mine }) + ROLE_GUIDE;
+const schema: Record<string, unknown> = screenSchema({ components: mine, transitions: ['drill', 'back'] });
+const turn: string = userMessage({ text: 'hi', current: null, brief: 'a todo app' });
+void [sys, schema, turn];

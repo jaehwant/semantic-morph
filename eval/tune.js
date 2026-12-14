@@ -1,6 +1,6 @@
-// 매칭 규칙 후보 비교: 가중치 후보마다 "role을 지우고 추론만" 돌린 결과를 나란히 보여 준다.
-// 실행: npm run eval:tune [-- --variant noroles]     API를 부르지 않는다.
-// 사람의 표시(labels)가 있으면 정밀도·재현율을, 없으면 표시 없이 셀 수 있는 수치만 낸다.
+// Compare matching-rule candidates: for each weight candidate, show the "roles stripped, inference only" result side by side.
+// Run: npm run eval:tune [-- --variant noroles]     Makes no API calls.
+// With human labels it reports precision and recall; without, only the numbers that need no labels.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,16 +15,16 @@ const file = (name) => (suffix ? name.replace('.json', `.${suffix}.json`) : name
 const load = async (name) => JSON.parse(await readFile(path.join(here, 'data', file(name)), 'utf8'));
 
 export const CANDIDATES = [
-  { label: '예전 (조건 없음)', weights: { minText: 0, anchorPromote: false } },
-  { label: '누른 요소 승격만', weights: { minText: 0 } },
-  { label: '글 0.3 + 승격', weights: { minText: 0.3 } },
-  { label: '글 0.4 + 승격', weights: { minText: 0.4 } },
-  { label: '글 0.5 + 승격', weights: { minText: 0.5 } },
-  { label: '글 0.6 + 승격 (기본)', weights: {} },
-  { label: '글 0.7 + 승격', weights: { minText: 0.7 } },
+  { label: 'old (no condition)', weights: { minText: 0, anchorPromote: false } },
+  { label: 'promote only', weights: { minText: 0 } },
+  { label: 'text 0.3 + promote', weights: { minText: 0.3 } },
+  { label: 'text 0.4 + promote', weights: { minText: 0.4 } },
+  { label: 'text 0.5 + promote', weights: { minText: 0.5 } },
+  { label: 'default (text 0.6)', weights: {} },
+  { label: 'text 0.7 + promote', weights: { minText: 0.7 } },
 ];
 
-// 후보 하나를 화면 쌍 전체에 돌린다. 모델이 붙인 role 연결은 "정답의 일부"로만 쓴다(모델이 안 붙인 연결도 맞을 수 있다).
+// Run one candidate over all screen pairs. Model-assigned role links count only as "part of the answer" (links the model did not assign can be right too).
 export function evaluate(pairs, weights, labels = {}) {
   const options = { weights: { ...WEIGHTS, ...weights } };
   let links = 0, unlike = 0, roleLinks = 0, roleHit = 0, anchors = 0, anchorLinked = 0, roleAnchors = 0, roleAnchorHit = 0;
@@ -48,17 +48,17 @@ export function evaluate(pairs, weights, labels = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let data;
-  try { data = await load('pairs.json'); } catch { console.error(`eval/data/${file('pairs.json')} 이 없습니다.`); process.exit(1); }
-  // --labels <파일>: 다른 표시 파일로 채점한다 (예: AI가 표시한 eval/data/labels.ai.json)
+  try { data = await load('pairs.json'); } catch { console.error(`eval/data/${file('pairs.json')} not found.`); process.exit(1); }
+  // --labels <file>: score against another label file (e.g. AI-made eval/data/labels.ai.json)
   const labelsPath = argv.includes('--labels') ? argv[argv.indexOf('--labels') + 1] : null;
   const labels = labelsPath ? JSON.parse(await readFile(path.resolve(labelsPath), 'utf8')) : await load('labels.json').catch(() => ({}));
   const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(0)}%`.padStart(4) : '   –');
-  console.log(`화면 쌍 ${data.pairs.length}개 · role을 지우고 추론만 돌린 결과`);
-  console.log('후보                  쌍당 연결  글 안 닮은 연결  모델 role 연결 재현  누른 요소: 이어짐 / 모델 의도대로   정밀도  재현율');
+  console.log(`${data.pairs.length} screen pairs · roles stripped, inference only`);
+  console.log('candidate           links/pair  unlike-text links  model role links kept  pressed: linked / as model intended   prec.  recall');
   for (const c of CANDIDATES) {
     const r = evaluate(data.pairs, c.weights, labels);
     const l = r.labeled;
     console.log(`${c.label.padEnd(18, ' ')}  ${r.perPair.toFixed(2).padStart(6)}  ${String(r.unlike).padStart(5)} (${pct(r.unlike, r.links)})   ${r.roleLinks ? `${String(r.roleHit).padStart(4)}/${r.roleLinks} (${pct(r.roleHit, r.roleLinks)})` : '        –      '}   ${String(r.anchorLinked).padStart(3)}/${r.anchors} · ${r.roleAnchors ? `${r.roleAnchorHit}/${r.roleAnchors}` : '–'}`.padEnd(100, ' ') + (l ? `  ${pct(l.hit, l.predicted)}  ${pct(l.hit, l.gold)}` : '     –     –'));
   }
-  if (!Object.keys(labels).length) console.log('\n사람의 표시가 없어 정밀도·재현율은 비어 있습니다. "모델 role 연결 재현"은 참고용입니다(모델이 role을 안 붙인 연결도 맞을 수 있습니다).');
+  if (!Object.keys(labels).length) console.log('\nNo human labels, so precision and recall are empty. "model role links kept" is for reference only (links the model gave no role can be right too).');
 }

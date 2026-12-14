@@ -98,18 +98,33 @@ import 'semantic-morph/transitions.css'; // 또는 <link> 태그로 불러옵니
 
 const rt = createRuntime(document.getElementById('stage'), {
   onSay: async (text, sourceEl) => {
-    const spec = await askYourModel(text); // 직접 작성: 화면 기술을 돌려주는 함수
-    await rt.show(spec, { source: sourceEl });
+    // 서버가 모델에 물어(다음 절) 화면 기술을 돌려줍니다
+    current = await fetch('/screen', { method: 'POST', body: JSON.stringify({ text, current }) }).then((r) => r.json());
+    await rt.show(current, { source: sourceEl });
   },
   onRender: (spec, { pairs, continuity }) => {},
   // 선택: catalog, typePairs, weights, labels
 });
 
-await rt.show(firstSpec);
+let current = null;
 rt.blockOf(element); // 그려진 요소 → 그 요소를 만든 블록
 ```
 
 `createRuntime`은 따로 넘기지 않으면 `defaultCatalog`와 `defaultTypePairs`를 씁니다. `show(spec, { intent, source })`는 화면을 그리고 매칭된 요소를 모핑합니다. `intent`를 주면 `spec.transition` 대신 그 값을 씁니다.
+
+### 모델에 형식 알려 주기
+
+```js
+import { screenPrompt, screenSchema, userMessage } from 'semantic-morph/prompt';
+
+const system = screenPrompt();  // 화면이 무엇인지, 쓸 수 있는 컴포넌트, role 쓰는 법
+const schema = screenSchema();  // 화면 하나의 JSON 스키마. 모델의 구조화 출력 옵션에 넘깁니다
+const user = userMessage({ text, current, brief: '주문 조회 앱' });
+```
+
+모두 문자열과 객체라서 JSON을 돌려줄 수 있는 모델이면 어디에나 쓸 수 있습니다. 카탈로그를 직접 만들었다면 두 함수에 `{ components }`를 넘깁니다. role을 가르치는 문단만 따로 쓰려면 `ROLE_GUIDE`를 가져옵니다. 실제 모델을 부르는 전체 코드는 [`examples/llm/generate.js`](examples/llm/generate.js)에 있습니다.
+
+빌드와 모델 없이 바로 도는 HTML 파일 하나: [`examples/quickstart/index.html`](examples/quickstart/index.html). AI 코딩 에이전트는 [docs/agent-guide.md](docs/agent-guide.md)(영어)와 [llms.txt](llms.txt)에서 시작하면 됩니다.
 
 ### React
 
@@ -220,6 +235,7 @@ const catalog = {
 | [`examples/review-panel`](examples/review-panel) | 기존 관리 화면 안의 도우미 패널. 패널만 모핑됩니다. 누른 지적 사항이 상세 화면의 제목이 됩니다. AI는 URL을 쓰지 않고 허용 목록에서 링크 이름만 고릅니다. |
 | [`examples/shop`](examples/shop) | 쇼핑 도우미. 한 상품이 카드, 상세 제목, 장바구니 줄로 모핑됩니다. 필터 뒤에 남은 카드는 새 위치로 이동합니다. |
 | [`examples/dashboard`](examples/dashboard) | 지표 도우미. 기간을 바꿔 값이 달라져도 지표 타일은 같은 요소로 유지되고, 차트로 열립니다. |
+| [`examples/quickstart`](examples/quickstart) | 복사해서 쓰는 HTML 파일 하나. 주문 셋 중 하나가 상세로 열렸다 돌아옵니다. 빌드도 모델도 필요 없습니다. |
 | [`examples/vanilla`](examples/vanilla) | 기본 카탈로그를 쓴 고객 지원 데모. 낙관적 전환, 프리페치, 매칭 점수를 모두 보여 주는 패널이 있습니다. |
 | [`examples/react`](examples/react) | 같은 매칭을 React 컴포넌트로 씁니다. |
 | [`examples/llm`](examples/llm) | 실제 LLM에 화면 기술을 요청하는 작은 서버(`npm run dev:llm`, 환경 변수에 API 키 필요). |
@@ -235,11 +251,13 @@ const catalog = {
 | `packages/core/src/catalog.js` | 기본 컴포넌트 카탈로그(순수 DOM), `defaultTypePairs`, `defaultSkeleton`, `defaultLabels` |
 | `packages/core/src/runtime.js` | 브라우저 런타임: 카탈로그로 그리고 View Transitions API로 모핑 |
 | `packages/core/src/transitions.css` | 전환 의도별 애니메이션 |
+| `packages/core/src/prompt.js` | 순수 로직: 모델에 줄 시스템 프롬프트, 응답 JSON 스키마, 사용자 메시지 |
 | `packages/core/src/index.js`, `index.d.ts` | 공개 export와 TypeScript 타입 |
 | `packages/react/src/index.js` | React 어댑터: `<MorphStage>`, `planTransition` |
 | `examples/` | 실행할 수 있는 예제 |
 | `eval/` | 평가 도구와 데이터 |
-| `docs/` | 기술 리포트와 이미지 |
+| `docs/` | AI 에이전트용 안내(영어), 기술 리포트, 이미지 |
+| `llms.txt`, `AGENTS.md` | 이 저장소를 읽거나 쓰는 AI 도구의 시작점 |
 
 ## 한계
 

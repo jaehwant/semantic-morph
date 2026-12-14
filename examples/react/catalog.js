@@ -1,6 +1,6 @@
-// React용 컴포넌트 카탈로그 (JSX 없이 작성해 빌드 도구가 필요 없다).
-// 각 컴포넌트는 받은 morph 속성을 최상위 요소에 펼친다: ref와 view-transition-name이 들어 있다.
-// 매칭용 대표 텍스트(text)는 코어 기본 카탈로그의 것을 그대로 쓴다.
+// Component catalog for React (written without JSX, so no build tool is needed).
+// Each component spreads the morph props it receives onto its root element: they carry ref and view-transition-name.
+// The representative text used for matching comes from the core default catalog as is.
 import { createElement as h, useEffect, useRef, useState } from 'react';
 import { defaultCatalog } from 'semantic-morph';
 

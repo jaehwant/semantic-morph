@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  semantic-morph quick start: one file, no build step, no model.
+  Copy this file anywhere and open it through any static server (for example `python3 -m http.server`).
+  The library is loaded from the public GitHub repository through jsDelivr. After `npm install semantic-morph`,
+  delete the import map and the <link>, and import 'semantic-morph' and 'semantic-morph/transitions.css' from your bundler.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>semantic-morph quick start</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jaehwant/semantic-morph@main/packages/core/src/transitions.css">
+<script type="importmap">
+{ "imports": { "semantic-morph": "https://cdn.jsdelivr.net/gh/jaehwant/semantic-morph@main/packages/core/src/index.js" } }
+</script>
+<style>
+/* Looks of the default catalog. The library ships behavior, not a theme. */
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f4f4f1; color: #1c1c1a; }
+#stage { max-width: 560px; margin: 48px auto; padding: 0 20px; display: grid; gap: 14px; }
+.hero h1 { margin: 0; font-size: 28px; } .hero p { margin: 4px 0 0; color: #666; }
+.grid { display: grid; gap: 10px; }
+.card { display: grid; gap: 2px; text-align: left; font: inherit; padding: 14px 16px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px #0002; cursor: pointer; }
+.card .body { color: #666; font-size: 14px; }
+.list { margin: 0; padding: 0; list-style: none; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px #0002; }
+.list li { display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #eee; } .list li:first-child { border: 0; }
+.list .meta { color: #666; }
+.chips { display: flex; gap: 8px; } .chip { font: inherit; padding: 6px 14px; border: 1px solid #ccc; border-radius: 99px; background: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+import { createRuntime } from 'semantic-morph';
+
+// 1. Screens are data. In a real app a model writes them (see "With a model" below).
+//    `role` says "this is the same thing as on the previous screen": order-1042 is a card here and the heading there.
+const orders = [
+  { id: 'order-1042', title: 'Desk lamp', status: 'Arrives Friday', lines: [['Ordered', 'Mon'], ['Shipped', 'Wed'], ['Arrives', 'Fri']] },
+  { id: 'order-1038', title: 'Standing mat', status: 'Delivered', lines: [['Ordered', 'Dec 2'], ['Delivered', 'Dec 5']] },
+  { id: 'order-1031', title: 'Monitor arm', status: 'Refund in progress', lines: [['Returned', 'Dec 1'], ['Refund', 'by Dec 16']] },
+];
+const home = () => ({
+  id: 'orders', transition: 'back',
+  blocks: [
+    { type: 'Hero', role: 'title', props: { title: 'Your orders', subtitle: 'Press one to open it' } },
+    { type: 'Grid', children: orders.map((o) => ({ type: 'Card', role: o.id, props: { title: o.title, body: o.status, say: `open ${o.id}` } })) },
+  ],
+});
+const detail = (o) => ({
+  id: 'order', transition: 'drill',
+  blocks: [
+    { type: 'Hero', role: o.id, props: { title: o.title, subtitle: o.status } },
+    { type: 'List', props: { items: o.lines.map(([label, meta]) => ({ label, meta })) } },
+    { type: 'Chips', props: { items: ['Back to orders'] } },
+  ],
+});
+
+// 2. Your "agent": what the person said or pressed → the next screen.
+const respond = (text) => {
+  const order = orders.find((o) => text === `open ${o.id}`);
+  return order ? detail(order) : home();
+};
+
+// 3. The runtime renders each screen and morphs the elements that are the same thing.
+const rt = createRuntime(document.getElementById('stage'), {
+  onSay: (text, source) => rt.show(respond(text), { source }), // source = the pressed element
+});
+rt.show(home());
+
+/* With a model: replace `respond` with a call to your server, and build the request there with the prompt helpers.
+
+   import { screenPrompt, screenSchema, userMessage } from 'semantic-morph/prompt';
+   system:  screenPrompt()                                   // components + how to use `role`
+   schema:  screenSchema()                                   // JSON schema for the model's structured output
+   user:    userMessage({ text, current, brief: 'An order-tracking app' })   // current = the screen now shown
+*/
+</script>
+</body>
+</html>

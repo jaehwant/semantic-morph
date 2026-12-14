@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screens written by a model · semantic-morph sample</title>
+<link rel="stylesheet" href="../shared/sample.css">
+<link rel="stylesheet" href="../shared/app.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><i>✦</i><div><span data-ko="모델이 쓴 화면">Model-written screens</span><small id="model"></small></div></div>
+    <div class="app-group" data-ko="녹화된 대화">Recorded conversations</div>
+    <div id="scenarios"></div>
+    <div class="app-group" data-ko="녹화 조건">Recording</div>
+    <button class="app-nav" data-rec="roles"><em data-ko="모델에게 role을 알려 줌">Model was told about role</em></button>
+    <button class="app-nav" data-rec="noroles"><em data-ko="role을 알려 주지 않음">Model was not told</em></button>
+    <div class="app-foot">
+      <span data-ko="화면 내용은 실제 모델이 만든 출력을 그대로 재생합니다. 블록이 도착하는 속도는 측정한 값이 아니라 가정한 값입니다.">Every screen is real model output, replayed as recorded. The speed at which blocks arrive is assumed, not measured.</span>
+      <a href="../" data-ko="← 샘플 목록">← All samples</a>
+    </div>
+  </aside>
+  <header class="app-top">
+    <button class="rp-play" id="play" type="button"><b>▶</b><span id="next"></span></button>
+    <button class="app-tip" id="restart" type="button" data-ko="처음부터">Start over</button>
+    <div class="app-opts">
+      <label><span data-ko="도착 속도">Arrival</span>
+        <select id="pace"><option value="1" data-ko="초당 약 70토큰 (가정)">about 70 tokens/s (assumed)</option><option value="3" data-ko="3배 빠르게">3× faster</option><option value="0" data-ko="한 번에">all at once</option></select></label>
+      <label><input type="checkbox" id="opt-morph" checked> <span data-ko="모핑">Morph</span></label>
+      <label><input type="checkbox" id="opt-slow"> <span data-ko="느리게">Slow</span></label>
+    </div>
+  </header>
+  <div class="app-main rp-main">
+    <div class="rp-device"><div id="stage" class="rp-stage" aria-live="polite"></div></div>
+    <ol class="rp-log" id="log" aria-label="Conversation" data-ko-label="대화 기록"></ol>
+  </div>
+</div>
+<div class="app-status" id="status" role="status"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

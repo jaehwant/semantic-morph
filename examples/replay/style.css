@@ -1,0 +1,37 @@
+/* Layout of the replay page, and a look for the default catalog (the library ships class names, not a theme). */
+.rp-main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+.rp-device { overflow: auto; padding: 24px; background: var(--desk); }
+.rp-stage { display: flex; flex-direction: column; gap: 14px; max-width: 640px; min-height: 560px; margin: 0 auto; padding: 26px; background: var(--sheet); border-radius: var(--r-card); box-shadow: var(--shadow); font-size: 15px; }
+.rp-log { margin: 0; padding: 16px 14px 60px; list-style: none; overflow: auto; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.rp-log li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 6px; padding: 8px 10px; border-radius: 10px; color: var(--ink-3); }
+.rp-log li.is-done { color: var(--ink); } .rp-log li.is-next { background: var(--accent-tint); color: var(--ink); }
+.rp-log li em { font-style: normal; font-size: 11px; color: var(--ink-3); padding-top: 2px; }
+.rp-log li small { grid-column: 2; color: var(--ink-3); font: 11.5px/1.4 ui-monospace, Menlo, monospace; }
+.rp-play { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 520px; flex: 1; font: inherit; text-align: left; color: var(--on-hl); background: var(--hl); border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.rp-play span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rp-play:disabled { opacity: .5; cursor: default; }
+.app-opts select { font: inherit; font-size: 12px; color: var(--ink); background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 4px; }
+.app-foot a { color: var(--accent); } .app-nav em { font-style: normal; }
+/* The element the recorded person pressed next. */
+.rp-press { outline: 2px solid var(--hl); outline-offset: 2px; animation: sm-pulse .7s ease-in-out infinite alternate; }
+
+.rp-stage .hero h1 { margin: 0; font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
+.rp-stage .hero p { margin: 4px 0 0; color: var(--ink-3); }
+.rp-stage .input { display: flex; gap: 8px; }
+.rp-stage .input input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--r-pill); padding: 9px 16px; }
+.rp-stage .input button { font: inherit; font-weight: 600; color: var(--on-hl); background: var(--hl); border: 0; border-radius: var(--r-pill); padding: 0 18px; cursor: pointer; }
+.rp-stage .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.rp-stage .card { display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 13px 14px; cursor: pointer; }
+.rp-stage .card:hover { border-color: var(--rule-strong); }
+.rp-stage .card .icon { font-size: 20px; } .rp-stage .card strong { font-size: 15px; } .rp-stage .card .body { font-size: 13px; color: var(--ink-3); }
+.rp-stage .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rp-stage .chip { font: inherit; font-size: 13px; color: var(--accent); background: var(--accent-tint); border: 0; border-radius: var(--r-pill); padding: 6px 13px; cursor: pointer; }
+.rp-stage .bubble { align-self: flex-end; max-width: 85%; background: var(--accent-tint); border-radius: 18px 18px 4px 18px; padding: 9px 15px; }
+.rp-stage .answer { background: var(--sheet-2); border-radius: var(--r-inner); padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; }
+.rp-stage .list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: var(--r-inner); overflow: hidden; }
+.rp-stage .list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 14px; border-top: 1px solid var(--rule); }
+.rp-stage .list li:first-child { border-top: 0; } .rp-stage .list .meta { color: var(--ink-3); text-align: right; }
+.rp-stage .skeleton { background: var(--sheet-2); border-radius: var(--r-inner); padding: 14px 16px; display: grid; gap: 8px; }
+.rp-stage .skeleton span { height: 10px; border-radius: 6px; background: var(--rule); animation: sm-pulse 1.1s ease-in-out infinite alternate; }
+.rp-stage .skeleton span:nth-child(2) { width: 82%; } .rp-stage .skeleton span:nth-child(3) { width: 56%; }
+.rp-stage[data-screen="pending"] .card, .rp-stage[data-screen="pending"] .chip { pointer-events: none; }
+@media (max-width: 1100px) { .rp-main { grid-template-columns: 1fr; } .rp-log { display: none; } }

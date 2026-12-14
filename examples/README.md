@@ -14,6 +14,16 @@ Two things work in every sample:
   role from the AI's output and link the screens by inference only. The box below lists what was linked
   in the last transition and why.
 
+## Screens written by a model (`replay`)
+
+Every other sample answers from rules. This one replays what a real model wrote: six conversations of eight turns each,
+recorded for the evaluation (`eval/data`). Press ▶, or the outlined element, to play the next recorded turn.
+The screen moves to a skeleton at once, then each block is drawn as it would arrive in a streamed answer, and the elements
+that were on the previous screen carry over. Switch the recording to see the same conversations from a model that was never told about `role`.
+The content is recorded; the arrival speed is an assumption (about 70 tokens a second), not a measurement.
+
+![A recorded support conversation: each answer arrives as a skeleton, then block by block](../docs/images/replay.gif)
+
 ## Full-screen samples (`project`, `analytics`)
 
 These two fill the window like a real product: a sidebar, a top bar with an ask box, and a main area the AI composes.

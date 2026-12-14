@@ -29,6 +29,13 @@ In a conventional app, people design every transition: this card becomes that he
 
 ## See it
 
+Screens a real model wrote, replayed as recorded: each answer is drawn block by block as it would stream in, and what was on the previous screen carries over. [Try it live](https://jaehwant.github.io/semantic-morph/examples/replay/).
+
+![A recorded support conversation written by a model: each answer arrives as a skeleton, then block by block](docs/images/replay.gif)
+
+<sub>The content is the model's recorded output. The arrival speed is assumed (three times about 70 tokens a second in this recording), not measured.</sub>
+
+
 A work home that turns into a screen for the job you name. Say what you need to do and the menus that job needs come along as cards: the weekly report becomes meeting material, the meeting calendar becomes a conflict check on a time-off request. The tiles on the home morph into those cards, and what you do there shows on the home afterwards.
 
 ![The work home morphs into a meeting preparation screen, then a time-off request, and back to a home that shows the submitted request](docs/images/workspace.gif)
@@ -233,6 +240,7 @@ The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it call
 
 | Sample | What it shows |
 |---|---|
+| [`examples/replay`](examples/replay) | Six conversations written by a real model (the evaluation recordings), replayed screen by screen. Each answer is drawn as it would stream in: a skeleton first, then one block after another, with the elements of the previous screen carried over. Recordings with and without the role guide can be compared. The arrival speed is assumed, not measured. |
 | [`examples/project`](examples/project) | A full-screen project workspace. Twenty-four tasks move together between a board, a timeline, a table and a by-person view; filters keep the surviving tasks in motion; a pressed task becomes the heading of its page. A switch turns the morph off for comparison. |
 | [`examples/analytics`](examples/analytics) | A full-screen analytics workspace. "Why did revenue drop?" turns the overview into an investigation: the metric becomes the heading, the other metrics a strip of chips, and rows from three panels come out as findings. |
 | [`examples/workspace`](examples/workspace) | A work home that is composed again for each visitor: role, unfinished work, time and what they just said decide the order and size of the same menus. Naming a job (prepare a meeting, request time off, decide approvals) builds a screen for it from those menus, with actions that change the home afterwards. |

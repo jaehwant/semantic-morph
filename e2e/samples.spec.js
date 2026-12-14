@@ -108,3 +108,27 @@ test('analytics workspace: a question turns the overview into an investigation, 
   await expect(stage.locator('.an-kpi')).toHaveCount(6);
   expect(errors).toEqual([]);
 });
+
+test('replay: a recorded model answer is drawn block by block and ends on the recorded screen', async ({ page }) => {
+  const errors = watch(page);
+  await page.setViewportSize({ width: 1360, height: 860 });
+  await page.goto('/examples/replay/?lang=en');
+  const stage = page.locator('#stage'), play = page.locator('#play');
+  await expect(stage.locator('.hero')).toBeVisible();
+  await expect(play).toBeEnabled();
+  await page.locator('#pace').selectOption('3');
+  await stage.locator('.rp-press').click(); // the element the recorded person pressed
+  await expect(stage).toHaveAttribute('data-screen', 'pending');
+  await expect(status(page)).toHaveText(/blocks arrived/);
+  await expect(status(page)).toHaveText(/carried over from the previous screen/, { timeout: 20000 });
+  await expect(stage).not.toHaveAttribute('data-screen', 'pending');
+  await expect(stage.locator('.skeleton')).toHaveCount(0);
+  // The rest of the conversation, all at once, from the recording made without the role guide.
+  await page.locator('[data-rec="noroles"]').click();
+  await expect(play).toBeEnabled();
+  await page.locator('#pace').selectOption('0');
+  for (let i = 0; i < 8; i++) { await play.click(); await expect(page.locator('#log li.is-done')).toHaveCount(i + 1, { timeout: 10000 }); }
+  await expect(play).toBeDisabled();
+  await expect(page.locator('#log small').first()).toHaveText(/role 0 · inferred/);
+  expect(errors).toEqual([]);
+});

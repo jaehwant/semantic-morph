@@ -1,0 +1,49 @@
+.an-label, .an-kind { font-size: 12px; color: var(--ink-3); }
+.an-value { font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.an-delta { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.an-delta.is-good { color: var(--ok); } .an-delta.is-bad { color: var(--bad); }
+svg .an-line { fill: none; stroke: var(--hl); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+svg .an-prev { fill: none; stroke: var(--rule-strong); stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+svg .an-area { fill: var(--accent-tint); }
+button.an-kpi, button.an-chip, button.an-row, button.an-finding { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.an-kpi:hover, button.an-chip:hover, button.an-finding:hover { border-color: var(--rule-strong); }
+
+.an-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.an-kpi { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 11px 13px 0; overflow: hidden; }
+.an-kpi .an-label { grid-column: 1 / 3; }
+.an-kpi svg { grid-column: 1 / 3; width: calc(100% + 26px); height: 34px; margin: 4px -13px 0; }
+.an-kpi:not([data-good]) svg .an-line { stroke: var(--bad); }
+
+.an-focus { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 2px 12px; background: var(--accent-tint); border-radius: 16px; padding: 14px 18px; }
+.an-focus .an-label { grid-column: 1 / 4; }
+.an-focus .an-value { font-size: 34px; }
+.an-focus .an-delta { font-size: 15px; }
+.an-focus .an-caption { justify-self: end; font-size: 13px; color: var(--ink-2); }
+.an-rowfocus { grid-template-columns: auto auto auto 1fr; } .an-rowfocus .an-label { grid-column: 1 / 5; }
+.an-rowfocus .an-big { font-size: 20px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.an-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.an-chip { display: flex; align-items: baseline; gap: 8px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-pill); padding: 5px 12px; }
+.an-chip strong { font-variant-numeric: tabular-nums; }
+
+.an-chart { margin: 0; border: 1px solid var(--rule); border-radius: 14px; padding: 12px 16px 8px; }
+.an-chart figcaption { display: flex; align-items: baseline; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.an-chart figcaption span { color: var(--ink-3); font-size: 12px; }
+.an-chart svg { display: block; width: 100%; height: 190px; }
+.an-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); padding-top: 4px; }
+
+.an-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.an-panel { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.an-panel h3 { margin: 0; padding: 9px 14px; font-size: 13px; color: var(--ink-2); background: var(--sheet-2); }
+.an-row { display: grid; grid-template-columns: minmax(96px, 1.3fr) 1fr 64px 52px; align-items: center; gap: 10px; width: 100%; padding: 8px 14px; background: var(--sheet); border: 0; border-top: 1px solid var(--rule); }
+.an-row strong { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-bar { height: 8px; border-radius: 5px; background: var(--sheet-2); overflow: hidden; } .an-bar i { display: block; height: 100%; border-radius: 5px; background: var(--hl); }
+.an-num { text-align: right; font-variant-numeric: tabular-nums; } .an-row .an-delta { text-align: right; }
+button.an-row:hover { background: var(--sheet-2); }
+
+.an-findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.an-finding { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--bad); border-radius: 12px; padding: 11px 14px; }
+.an-finding .an-kind, .an-finding p { grid-column: 1 / 3; }
+.an-finding strong { font-size: 16px; } .an-finding .an-delta { font-size: 14px; }
+.an-finding p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.app-foot a { color: var(--accent); } .app-nav em { font-style: normal; }
+@media (max-width: 1100px) { .an-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

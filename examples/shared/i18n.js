@@ -15,4 +15,5 @@ export function applyLang() {
   if (lang !== 'ko') return;
   for (const el of document.querySelectorAll('[data-ko]')) el.textContent = el.dataset.ko;
   for (const el of document.querySelectorAll('[data-ko-label]')) el.setAttribute('aria-label', el.dataset.koLabel);
+  for (const el of document.querySelectorAll('[data-ko-placeholder]')) el.setAttribute('placeholder', el.dataset.koPlaceholder);
 }

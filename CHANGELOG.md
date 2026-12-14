@@ -16,5 +16,6 @@ First version prepared for npm. Pre-1.0: the API may change.
 - Core: `matchElements`, `describeBlocks`, `skeletonSpec`, `createRuntime`, default catalog, transition CSS
 - Matching defaults chosen on the evaluation set: `minText: 0.6`, `anchorPromote: true`, `slot` catalog entries
 - React adapter
+- Full-screen samples: project workspace (board, timeline, table, by person) and analytics workspace (overview, investigation, drill-down), with a switch that turns the morph off
 - Samples: adaptive work home, assistant panel, shopping assistant, analytics assistant, customer support, React
 - Evaluation tools: collect screen pairs from a real LLM, label, score, compare rule candidates

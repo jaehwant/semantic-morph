@@ -14,6 +14,21 @@ Two things work in every sample:
   role from the AI's output and link the screens by inference only. The box below lists what was linked
   in the last transition and why.
 
+## Full-screen samples (`project`, `analytics`)
+
+These two fill the window like a real product: a sidebar, a top bar with an ask box, and a main area the AI composes.
+The switches at the top right turn the morph off (the whole screen is replaced, as a generative UI does without matching),
+slow it down, or strip every role so the screens are linked by inference only. The line at the bottom right counts what was carried over.
+
+**Project workspace.** Twenty-four tasks, drawn as cards on a board, bars on a timeline, rows in a table, or cards grouped by person.
+Changing the view moves every task to its new place and shape. "Due this week" and "What is at risk?" keep the surviving tasks in motion,
+and a pressed task becomes the heading of its own page.
+
+**Analytics workspace.** Ask "Why did revenue drop?": the revenue tile becomes the heading, the other five metrics shrink into a strip,
+and one row from each of three panels (a channel, a product, a region) comes out as a finding. Pressing the finding opens it.
+
+![The analytics overview turns into an investigation and then into one channel's page](../docs/images/analytics.gif)
+
 ## 1. Work home that adapts to the visitor (`workspace`)
 
 The screen is not a fixed layout. It is composed from who is connecting, what they left unfinished,

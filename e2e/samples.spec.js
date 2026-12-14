@@ -49,3 +49,62 @@ test('React adapter: a pressed card opens its screen', async ({ page }) => {
   await expect(page.locator('[style*="view-transition-name: r-nav-qna"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+// The full-screen samples: the status line reports how many elements were carried over.
+const ready = (page) => page.waitForFunction(() => !document.documentElement.dataset.vt && !document.body.classList.contains('is-thinking'));
+const status = (page) => page.locator('#status');
+
+test('project workspace: every task moves between the board, the timeline and the table', async ({ page }) => {
+  const errors = watch(page);
+  await page.setViewportSize({ width: 1360, height: 860 });
+  await page.goto('/examples/project/?lang=en');
+  const stage = page.locator('#stage');
+  await expect(stage.locator('.pm-card')).toHaveCount(24);
+  await ready(page);
+  await page.locator('[data-nav="timeline"]').click();
+  await expect(stage.locator('.pm-bar')).toHaveCount(24);
+  await expect(status(page)).toHaveText('25 elements carried over (role 25 · inferred 0)');
+  await ready(page);
+  // With every role stripped the same tasks are linked by inference.
+  await page.locator('#opt-roles').uncheck();
+  await page.locator('[data-nav="table"]').click();
+  await expect(stage.locator('.pm-row:not(.pm-th)')).toHaveCount(24);
+  await expect(status(page)).toHaveText('25 elements carried over (role 0 · inferred 25)');
+  await ready(page);
+  await page.locator('#opt-roles').check();
+  await page.locator('#ask-field').fill('What is at risk?');
+  await page.locator('#ask-field').press('Enter');
+  await expect(stage.locator('.pm-row:not(.pm-th)')).toHaveCount(5);
+  await ready(page);
+  await stage.getByRole('button', { name: /Billing API v2/ }).click();
+  await expect(stage.locator('.pm-page strong')).toHaveText('Billing API v2');
+  await ready(page);
+  // Morph off: the screen still changes, and nothing is animated.
+  await page.locator('#opt-morph').uncheck();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(status(page)).toHaveText('Morph off: the whole screen is replaced');
+  await expect(stage.locator('.pm-row:not(.pm-th)')).toHaveCount(5);
+  expect(errors).toEqual([]);
+});
+
+test('analytics workspace: a question turns the overview into an investigation, and a finding opens', async ({ page }) => {
+  const errors = watch(page);
+  await page.setViewportSize({ width: 1360, height: 860 });
+  await page.goto('/examples/analytics/?lang=en');
+  const stage = page.locator('#stage');
+  await expect(stage.locator('.an-kpi')).toHaveCount(6);
+  await ready(page);
+  await page.getByRole('button', { name: 'Why did revenue drop?' }).click();
+  await expect(stage.locator('.an-finding')).toHaveCount(3);
+  await expect(stage.locator('.an-row')).toHaveCount(11); // the three findings left their panels
+  await expect(status(page)).toHaveText('21 elements carried over (role 21 · inferred 0)');
+  await expect(page.locator('[style*="view-transition-name: r-c-paid"]')).toHaveCount(1);
+  await ready(page);
+  await stage.getByRole('button', { name: /Paid search/ }).click();
+  await expect(stage.locator('.an-rowfocus .an-value')).toHaveText('Paid search');
+  await expect(stage.locator('.an-chip')).toHaveCount(6);
+  await ready(page);
+  await page.locator('[data-nav="overview"]').click();
+  await expect(stage.locator('.an-kpi')).toHaveCount(6);
+  expect(errors).toEqual([]);
+});

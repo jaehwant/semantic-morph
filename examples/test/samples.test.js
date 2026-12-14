@@ -9,6 +9,10 @@ import * as shop from '../shop/catalog.js';
 import { respond as shopAgent, reset as resetCart } from '../shop/agent.js';
 import * as dash from '../dashboard/catalog.js';
 import { respond as dashAgent } from '../dashboard/agent.js';
+import * as project from '../project/catalog.js';
+import { respond as projectAgent, reset as resetProject } from '../project/agent.js';
+import * as analytics from '../analytics/catalog.js';
+import { respond as analyticsAgent, reset as resetAnalytics } from '../analytics/agent.js';
 
 const find = (list, [type, text]) => list.find((x) => x.type === type && x.text.includes(text));
 const linked = (pairs, a, b) => pairs.some((p) => p.prev.type === a[0] && p.prev.text.includes(a[1]) && p.next.type === b[0] && p.next.text.includes(b[1]));
@@ -46,13 +50,30 @@ const CASES = [
     steps: ['Revenue details', 'Revenue by region'], anchor: ['Chips', 'by region'],
     expect: [[['Focus', 'Revenue'], ['Focus', 'Revenue']], [['Bars', 'by day'], ['Bars', 'by region']]],
     never: [[['Answer', ''], ['Answer', '']]] },
+  { sample: 'project', kit: project, agent: projectAgent, name: 'a card on the board becomes a bar on the timeline',
+    steps: ['', 'Show as a timeline'], anchor: ['Head', 'Board'],
+    expect: ['Billing API v2', 'Launch illustrations', 'Regression test pass', 'Upgrade banner in app'].map((x) => [['TaskCard', x], ['TaskBar', x]]) },
+  { sample: 'project', kit: project, agent: projectAgent, name: 'a filter keeps the tasks that survive it',
+    steps: ['Show as a table', 'What is at risk?'], anchor: ['Head', 'Table'],
+    expect: [[['TaskRow', 'Billing API v2'], ['TaskRow', 'Billing API v2']], [['TaskRow', 'Usage metering'], ['TaskRow', 'Usage metering']]],
+    never: [[['TaskRow', 'Press kit'], ['TaskRow', '']]] },
+  { sample: 'project', kit: project, agent: projectAgent, name: 'a pressed card becomes the heading of its page',
+    steps: ['', 'Open "Landing page build"'], anchor: ['TaskCard', 'Landing page build'],
+    expect: [[['TaskCard', 'Landing page build'], ['TaskPage', 'Landing page build']], [['TaskCard', 'Docs site migration'], ['TaskRow', 'Docs site migration']]] },
+  { sample: 'analytics', kit: analytics, agent: analyticsAgent, name: 'a question turns tiles into a heading and chips, and rows into findings',
+    steps: ['', 'Why did revenue drop?'], anchor: ['Head', 'Overview'],
+    expect: [[['Kpi', 'Revenue'], ['KpiFocus', 'Revenue']], [['Kpi', 'Orders'], ['KpiChip', 'Orders']], [['Row', 'Paid search'], ['Finding', 'Paid search']],
+      [['Row', 'West'], ['Finding', 'West']], [['Row', 'Email'], ['Row', 'Email']], [['Chart', 'Revenue'], ['Chart', 'Revenue']]] },
+  { sample: 'analytics', kit: analytics, agent: analyticsAgent, name: 'a pressed finding becomes the heading, and products keep their rows',
+    steps: ['Why did revenue drop?', 'Paid search details'], anchor: ['Finding', 'Paid search'],
+    expect: [[['Finding', 'Paid search'], ['RowFocus', 'Paid search']], [['KpiFocus', 'Revenue'], ['KpiChip', 'Revenue']], [['Finding', 'Starter plan'], ['Row', 'Starter plan']]] },
 ];
 
 for (const c of CASES) {
   describe(`${c.sample}: ${c.name}`, () => {
     for (const roles of [true, false]) {
       test(roles ? 'with roles' : 'roles stripped, inference only', async () => {
-        resetCart();
+        resetCart(); resetProject(); resetAnalytics();
         let spec;
         const screens = [];
         for (const said of c.steps) { spec = await c.agent(said, { delay: 0, roles }); screens.push(spec); }

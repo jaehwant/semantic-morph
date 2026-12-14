@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project workspace · semantic-morph sample</title>
+<link rel="stylesheet" href="../shared/sample.css">
+<link rel="stylesheet" href="../shared/app.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><i>A</i><div>Atlas 2.0<small data-ko="출시 계획">Launch plan</small></div></div>
+    <div class="app-group" data-ko="보기">Views</div>
+    <button class="app-nav" data-nav="board" data-say="Show as a board" data-say-ko="보드로 보기"><em data-ko="보드">Board</em></button>
+    <button class="app-nav" data-nav="timeline" data-say="Show as a timeline" data-say-ko="일정표로 보기"><em data-ko="일정표">Timeline</em></button>
+    <button class="app-nav" data-nav="table" data-say="Show as a table" data-say-ko="표로 보기"><em data-ko="표">Table</em></button>
+    <button class="app-nav" data-nav="people" data-say="Group by person" data-say-ko="담당자별로 보기"><em data-ko="담당자별">By person</em></button>
+    <div class="app-foot">
+      <span data-ko="샘플입니다. 업무와 사람은 모두 지어낸 것이고 AI 응답은 미리 적어 둔 것입니다.">A sample. Tasks and people are made up and the AI answers are canned.</span>
+      <a class="crumbs-link" href="../" data-ko="← 샘플 목록">← All samples</a>
+    </div>
+  </aside>
+  <header class="app-top">
+    <form class="app-ask" id="ask"><b>✦</b><input id="ask-field" type="text" autocomplete="off" placeholder="Ask: what is at risk? show as a timeline…" data-ko-placeholder="물어보기: 위험한 업무는? 일정표로 보여 줘…" aria-label="Ask the assistant" data-ko-label="도우미에게 물어보기"></form>
+    <div class="app-tips" id="tips"></div>
+    <div class="app-opts">
+      <label><input type="checkbox" id="opt-morph" checked> <span data-ko="모핑">Morph</span></label>
+      <label><input type="checkbox" id="opt-slow"> <span data-ko="느리게">Slow</span></label>
+      <label><input type="checkbox" id="opt-roles" checked> <span>role</span></label>
+    </div>
+  </header>
+  <div class="app-main"><div id="stage" class="app-stage" aria-live="polite"></div></div>
+</div>
+<div class="app-status" id="status" role="status"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics workspace · semantic-morph sample</title>
+<link rel="stylesheet" href="../shared/sample.css">
+<link rel="stylesheet" href="../shared/app.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><i>H</i><div>Harbor<small data-ko="매출 분석">Revenue analytics</small></div></div>
+    <div class="app-group" data-ko="대시보드">Dashboards</div>
+    <button class="app-nav" data-nav="overview" data-say="Back to overview" data-say-ko="개요로 돌아가기"><em data-ko="개요">Overview</em></button>
+    <div class="app-group" data-ko="지표">Metrics</div>
+    <button class="app-nav" data-nav="revenue" data-say="Why did Revenue change?" data-say-ko="매출이 왜 변했어?"><em data-ko="매출">Revenue</em></button>
+    <button class="app-nav" data-nav="orders" data-say="Why did Orders change?" data-say-ko="주문이 왜 변했어?"><em data-ko="주문">Orders</em></button>
+    <button class="app-nav" data-nav="customers" data-say="Why did New customers change?" data-say-ko="신규 고객이 왜 변했어?"><em data-ko="신규 고객">New customers</em></button>
+    <div class="app-foot">
+      <span data-ko="샘플입니다. 숫자는 모두 지어낸 것이고 AI 응답은 미리 적어 둔 것입니다.">A sample. All figures are made up and the AI answers are canned.</span>
+      <a class="crumbs-link" href="../" data-ko="← 샘플 목록">← All samples</a>
+    </div>
+  </aside>
+  <header class="app-top">
+    <form class="app-ask" id="ask"><b>✦</b><input id="ask-field" type="text" autocomplete="off" placeholder="Ask: why did revenue drop? last 30 days…" data-ko-placeholder="물어보기: 매출이 왜 떨어졌어? 최근 30일…" aria-label="Ask the assistant" data-ko-label="도우미에게 물어보기"></form>
+    <div class="app-tips" id="tips"></div>
+    <div class="app-opts">
+      <label><input type="checkbox" id="opt-morph" checked> <span data-ko="모핑">Morph</span></label>
+      <label><input type="checkbox" id="opt-slow"> <span data-ko="느리게">Slow</span></label>
+      <label><input type="checkbox" id="opt-roles" checked> <span>role</span></label>
+    </div>
+  </header>
+  <div class="app-main"><div id="stage" class="app-stage" aria-live="polite"></div></div>
+</div>
+<div class="app-status" id="status" role="status"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

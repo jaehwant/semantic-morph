@@ -8,6 +8,10 @@
 **When an AI recomposes the screen, the things that are still the same should move, not vanish.**
 semantic-morph is a small matching layer that finds which elements of two AI-generated screens are the same thing, and morphs them with the browser's View Transitions API.
 
+![A project workspace: twenty-four tasks move together from a board to a timeline, a table and a by-person view](docs/images/project.gif)
+
+<sub>The [project workspace sample](https://jaehwant.github.io/semantic-morph/examples/project/), recorded in Chrome with the morph slowed to 1.2 s. Every task is the same element in each view; nothing is re-read from the top.</sub>
+
 ![A work home screen recomposes itself for a different visitor; the same menus move to their new places](docs/images/hero.svg)
 
 <sub>An illustration of what the runtime does. The screenshots below are from the running samples.</sub>
@@ -229,6 +233,8 @@ The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it call
 
 | Sample | What it shows |
 |---|---|
+| [`examples/project`](examples/project) | A full-screen project workspace. Twenty-four tasks move together between a board, a timeline, a table and a by-person view; filters keep the surviving tasks in motion; a pressed task becomes the heading of its page. A switch turns the morph off for comparison. |
+| [`examples/analytics`](examples/analytics) | A full-screen analytics workspace. "Why did revenue drop?" turns the overview into an investigation: the metric becomes the heading, the other metrics a strip of chips, and rows from three panels come out as findings. |
 | [`examples/workspace`](examples/workspace) | A work home that is composed again for each visitor: role, unfinished work, time and what they just said decide the order and size of the same menus. Naming a job (prepare a meeting, request time off, decide approvals) builds a screen for it from those menus, with actions that change the home afterwards. |
 | [`examples/review-panel`](examples/review-panel) | An assistant panel inside an existing admin page. Only the panel morphs. A pressed finding becomes the heading of its detail. The AI picks link names from a whitelist instead of writing URLs. |
 | [`examples/shop`](examples/shop) | A shopping assistant. One product is a card, a detail heading and a cart line, and morphs between the three. Cards that survive a filter move to their new place. |

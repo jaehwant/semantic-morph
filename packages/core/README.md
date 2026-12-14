@@ -62,4 +62,4 @@ rt.blockOf(element); // rendered element → the screen-description block it cam
 - While a morph runs (0.55 s by default) the page does not receive clicks: a document-wide view transition shows snapshots in place of the page. `pointer-events: none` on the transition layer did not change this in Chrome 156. Keep morphs short; `show()` called again during a morph cuts it short.
 - Browsers: same-document view transitions (Chrome/Edge 111, Safari 18.0, Firefox 144). The timing and the intent animations also need `view-transition-class` (Chrome/Edge 125, Safari 18.2, Firefox 144); older versions morph with the browser's default timing. Without view transitions, or with reduced motion on, the screen changes with no animation.
 - `show()` calls run in order. A call made while a morph is running cuts that morph short. If a component throws while rendering, `show()` rejects and the screen stays as it was.
-- TypeScript types: `src/index.d.ts`. They have not been checked with the compiler.
+- TypeScript types: `src/index.d.ts` and `src/match.d.ts`, written by hand and compiled against the documented usage in CI.

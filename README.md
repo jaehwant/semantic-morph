@@ -244,9 +244,9 @@ Each sample is three files: `catalog.js` (the components the AI may use), `agent
 - **The evaluation is preliminary.** See the caveat above. It covers one model, six scenarios, and 96 screen pairs. Results for other models, other catalogs, and larger screens are unknown.
 - **Text similarity is character-based.** It misses text that means the same thing in different words.
 - **No latency measurement with a real model**, and no user study of how the transitions feel.
-- **No browser tests.** The tests cover the pure logic and server rendering. Rapid repeated transitions, error recovery, and focus handling are not tested in a browser.
+- **Browser tests are a first set.** `npm run test:browser` runs the runtime and three samples in Chromium, Firefox and WebKit (pair morphs, overlapping calls, render errors, reduced motion, no View Transitions API). Focus handling and screen readers are not tested, and how a morph looks is checked by eye only.
 - **React adapter:** it starts view transitions itself and has not been tested together with React's own `<ViewTransition>` component or a router's view transitions (for example Next.js). There is no Next.js example yet.
-- **TypeScript types** are hand-written and have not been checked with the compiler.
+- **TypeScript types** are written by hand. `npm run typecheck` compiles them against the documented usage; they are not generated from the source, so they can drift from it.
 - Without View Transitions API support, or with reduced motion turned on, screens change without animation.
 
 ## License

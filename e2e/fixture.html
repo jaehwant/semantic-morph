@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>semantic-morph browser test fixture</title>
+  <link rel="stylesheet" href="../packages/core/src/transitions.css">
+  <style>
+    body { font: 16px system-ui; margin: 24px; }
+    #host { view-transition-name: host-banner; padding: 8px; background: #eee; }
+    #stage, #stage2 { margin-top: 16px; display: grid; gap: 8px; max-width: 480px; }
+  </style>
+</head>
+<body>
+  <div id="host">A host page element with its own view-transition-name</div>
+  <main id="stage"></main>
+  <main id="stage2"></main>
+  <script type="module">
+    import * as sm from '../packages/core/src/index.js';
+    const reports = [];
+    window.sm = sm;
+    window.reports = reports;
+    window.rt = sm.createRuntime(document.getElementById('stage'), { onRender: (spec, r) => reports.push({ id: spec.id, pairs: r.pairs }) });
+    window.rt2 = sm.createRuntime(document.getElementById('stage2'));
+    // The names of the view-transition groups that are animating right now, with their duration in ms.
+    window.groups = () => Object.fromEntries(document.getAnimations()
+      .filter((a) => a.effect?.pseudoElement?.startsWith('::view-transition-group('))
+      .map((a) => [a.effect.pseudoElement.slice(24, -1), a.effect.getComputedTiming().duration]));
+    // Animation names running on the old/new image of the stage group.
+    window.stageAnimations = () => document.getAnimations()
+      .filter((a) => /::view-transition-(old|new)\(sm-stage-/.test(a.effect?.pseudoElement || ''))
+      .map((a) => a.animationName).filter(Boolean);
+    window.ready = true;
+  </script>
+</body>
+</html>

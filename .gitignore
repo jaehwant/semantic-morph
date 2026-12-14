@@ -5,3 +5,7 @@ node_modules/
 # Evaluation files made with the mock agent, and scoring output
 eval/data/*.mock.json
 eval/data/results*.json
+
+# Playwright output
+test-results/
+playwright-report/

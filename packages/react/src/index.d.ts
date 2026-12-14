@@ -62,5 +62,5 @@ export function planTransition(
   prevElements: Element[],
   spec: ScreenSpec,
   catalog: Record<string, { text?: (props: any) => string }>,
-  options: { anchor?: Element; weights?: Weights; typePairs?: TypePairs; nextId: () => number },
+  options: { anchor?: Element; weights?: Weights; typePairs?: TypePairs; nextId: () => number | string },
 ): TransitionPlan;

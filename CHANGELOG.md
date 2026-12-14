@@ -10,6 +10,7 @@ First version prepared for npm. Pre-1.0: the API may change.
 - Transition styles apply only to semantic-morph's own elements (`view-transition-class`), and the stage animates instead of the whole page
 - React adapter: transitions run one at a time and only the newest `spec` is shown next
 - Types for `semantic-morph/match`
+- Type check (`npm run typecheck`) and browser tests in Chromium, Firefox and WebKit (`npm run test:browser`), both in CI
 - Core: `matchElements`, `describeBlocks`, `skeletonSpec`, `createRuntime`, default catalog, transition CSS
 - Matching defaults chosen on the evaluation set: `minText: 0.6`, `anchorPromote: true`, `slot` catalog entries
 - React adapter

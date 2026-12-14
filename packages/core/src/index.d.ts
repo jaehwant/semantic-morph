@@ -78,7 +78,9 @@ export function textSim(a: string, b: string): number;
 export function typeSim(a: string, b: string, typePairs?: TypePairs): number;
 
 /** Turns a role into a valid `view-transition-name`. */
-export function roleName(role: string): string;
+export function roleName(role: string | number): string;
+/** True when the value is usable as a block: an object with a string `type`. Anything else is skipped. */
+export function isBlock(value: unknown): value is Block;
 
 export const WEIGHTS: Weights;
 /** Type name of placeholder blocks. Compatible with every type. */

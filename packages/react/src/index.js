@@ -7,7 +7,7 @@
 // render the new screen with flushSync inside startViewTransition so the browser morphs between the two.
 import { createElement, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { describeBlocks, matchElements, roleName } from 'semantic-morph/match';
+import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole } from 'semantic-morph/match';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,11 +30,12 @@ export function planTransition(prevElements, spec, catalog, { anchor, weights, t
 }
 
 function renderBlocks(blocks, ctx) {
+  if (!Array.isArray(blocks)) return null;
   return blocks.map((block, i) => {
-    const entry = ctx.catalog[block.type];
-    if (!entry) return null; // types not in the catalog are not rendered
+    const entry = isBlock(block) && Object.hasOwn(ctx.catalog, block.type) ? ctx.catalog[block.type] : undefined;
+    if (!entry) return null; // malformed blocks and types not in the catalog are not rendered
     let name = ctx.names.get(block);
-    if (!name && block.role) {
+    if (!name && hasRole(block)) {
       const n = roleName(block.role);
       if (!ctx.seen.has(n)) { ctx.seen.add(n); name = n; } // for a duplicate role on one screen, only the first is linked
     }
@@ -42,13 +43,17 @@ function renderBlocks(blocks, ctx) {
     const morph = {
       ref: (node) => { if (node) ctx.nodes.set(block, node); else ctx.nodes.delete(block); },
       style: name ? { viewTransitionName: name } : undefined,
-      'data-role': block.role,
+      'data-role': hasRole(block) ? block.role : undefined,
     };
     const children = block.children ? renderBlocks(block.children, ctx) : undefined;
     // Block props are passed as a single `props` object, so AI-written prop names are safe even if they collide with say, morph, or children.
-    return createElement(entry.component, { key: `${ctx.version}-${i}`, props: block.props || {}, block, morph, say: ctx.say }, children);
+    return createElement(entry.component, { key: `${ctx.version}-${i}`, props: propsOf(block), block, morph, say: ctx.say }, children);
   });
 }
+
+// Names for inferred pairs. One counter for the whole page (and a prefix the core runtime does not use),
+// so two stages on one page never produce the same name.
+let autoId = 0;
 
 export const MorphStage = forwardRef(function MorphStage(
   { spec, catalog, source, intent, typePairs, weights, onSay, onRender, as = 'main', ...rest },
@@ -57,7 +62,6 @@ export const MorphStage = forwardRef(function MorphStage(
   const [shown, setShown] = useState(() => ({ spec, names: new Map(), version: 0 }));
   const nodes = useRef(new Map()); // block → DOM node
   const elements = useRef([]); // matchable elements currently on screen (with node)
-  const autoId = useRef(0);
   const latest = useRef({});
   latest.current = { catalog, source, intent, typePairs, weights, onRender };
 
@@ -78,7 +82,7 @@ export const MorphStage = forwardRef(function MorphStage(
     const o = latest.current;
     const prev = elements.current;
     const anchor = o.source ? prev.find((p) => p.node === o.source || p.node.contains(o.source)) : undefined;
-    const plan = planTransition(prev, spec, o.catalog, { anchor, weights: o.weights, typePairs: o.typePairs, nextId: () => ++autoId.current });
+    const plan = planTransition(prev, spec, o.catalog, { anchor, weights: o.weights, typePairs: o.typePairs, nextId: () => `x${++autoId}` });
     for (const [p, name] of plan.prevNames) p.node.style.viewTransitionName = name;
 
     const next = (s) => ({ spec, names: plan.names, version: s.version + 1 });

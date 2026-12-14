@@ -15,8 +15,10 @@
 // anchorPromote: for the pressed element, a compatible different type counts the same as the same type (card → title).
 export const WEIGHTS = { type: 0.45, text: 0.35, order: 0.2, anchor: 0.3, unique: 0.05, threshold: 0.5, minText: 0.6, anchorPromote: true };
 
-// Turns a role into a name that is valid as a view-transition-name.
-export const roleName = (role) => 'r-' + String(role).toLowerCase().replace(/[^a-z0-9-]/g, '-');
+// Turns a role into a name that is valid as a view-transition-name (a CSS identifier).
+// Letters and digits of any script are kept, so roles written in Korean, Japanese, etc. stay distinct.
+// Two roles are the same role exactly when they give the same name: matching and the browser agree.
+export const roleName = (role) => 'r-' + String(role).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}_-]/gu, '-');
 
 // Type name of placeholder blocks. They can link to any type.
 export const SKELETON = 'Skeleton';
@@ -29,7 +31,7 @@ export function typeSim(a, b, typePairs = {}) {
   return typePairs[`${a}>${b}`] ?? typePairs[`${b}>${a}`] ?? 0;
 }
 
-const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const norm = (s) => String(s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const bigrams = (s) => { const out = new Set(); for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2)); return out; };
 
 // Character-bigram Dice coefficient plus containment. A real product could swap in sentence embeddings.
@@ -48,13 +50,26 @@ export function textSim(a, b) {
 
 // Flattens a screen description into the list of matchable elements.
 // Only types whose catalog entry has text() are matchable; containers without text() but with children (Grid, etc.) are flattened.
+// A screen description comes from a model, so malformed parts are skipped instead of throwing:
+// a list that is not an array, a block that is not an object, props that are not an object, text that is not a string.
+export const isBlock = (b) => b !== null && typeof b === 'object' && typeof b.type === 'string';
+export const propsOf = (b) => (b.props !== null && typeof b.props === 'object' ? b.props : {});
+export const hasRole = (b) => (typeof b.role === 'string' && b.role !== '') || typeof b.role === 'number';
+
 export function describeBlocks(blocks, catalog) {
   const out = [];
-  const walk = (list) => list.forEach((b) => {
-    const entry = catalog[b.type];
-    if (entry?.text) out.push({ block: b, type: b.type, text: entry.text(b.props || {}), role: b.role, slot: !!entry.slot });
-    else if (b.children) walk(b.children);
-  });
+  const walk = (list) => {
+    if (!Array.isArray(list)) return;
+    for (const b of list) {
+      if (!isBlock(b)) continue;
+      const entry = Object.hasOwn(catalog, b.type) ? catalog[b.type] : undefined;
+      if (entry?.text) {
+        let text = '';
+        try { text = entry.text(propsOf(b)); } catch { /* props of an unexpected shape: match on type and order only */ }
+        out.push({ block: b, type: b.type, text: String(text ?? ''), role: hasRole(b) ? b.role : undefined, slot: !!entry.slot });
+      } else walk(b.children);
+    }
+  };
   walk(blocks);
   out.forEach((d, i) => { d.order = out.length > 1 ? i / (out.length - 1) : 0; });
   return out;
@@ -66,9 +81,16 @@ export function matchElements(prev, next, { anchor, weights = WEIGHTS, typePairs
   const usedPrev = new Set(), usedNext = new Set();
 
   // 1) Explicit match
-  for (const n of next) {
-    if (!n.role) continue;
-    const p = prev.find((p) => p.role === n.role && !usedPrev.has(p));
+  // Roles are compared by the name the browser will see, and only the first element with a role on each
+  // screen can be linked: that is the one the runtime names.
+  const firstByRole = (list) => {
+    const m = new Map();
+    for (const x of list) if (x.role != null && x.role !== '' && !m.has(roleName(x.role))) m.set(roleName(x.role), x);
+    return m;
+  };
+  const prevRoles = firstByRole(prev);
+  for (const [name, n] of firstByRole(next)) {
+    const p = prevRoles.get(name);
     if (p) { pairs.push({ prev: p, next: n, how: 'explicit', score: 1 }); usedPrev.add(p); usedNext.add(n); }
   }
 

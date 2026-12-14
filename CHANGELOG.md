@@ -4,6 +4,9 @@
 
 First version prepared for npm. Pre-1.0: the API may change.
 
+- Roles in any script (Korean, Japanese, …) keep distinct transition names; roles are compared by that name
+- Malformed model output (non-array block lists, non-object blocks, non-string text or roles) is skipped instead of throwing
+- `show()` calls run in order; a newer call cuts the running morph short; an error thrown while rendering reaches the caller and leaves the screen as it was
 - Core: `matchElements`, `describeBlocks`, `skeletonSpec`, `createRuntime`, default catalog, transition CSS
 - Matching defaults chosen on the evaluation set: `minText: 0.6`, `anchorPromote: true`, `slot` catalog entries
 - React adapter

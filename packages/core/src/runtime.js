@@ -1,21 +1,26 @@
 // Browser runtime: renders a screen description with the catalog and morphs the matched elements with the View Transitions API.
-import { describeBlocks, matchElements, roleName } from './match.js';
+import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole } from './match.js';
 import { defaultCatalog, defaultTypePairs, defaultLabels, reduceMotion } from './catalog.js';
+
+// Names for inferred pairs. One counter for the whole page, so two runtimes on one page never produce the same name.
+let autoId = 0;
 
 export function createRuntime(stage, { catalog = defaultCatalog, typePairs = defaultTypePairs, labels, weights, onSay, onRender } = {}) {
   labels = { ...defaultLabels, ...labels };
   let prev = []; // elements currently on screen: { block, node, type, text, role, order }
-  let autoId = 0;
+  let queue = Promise.resolve(); // show() calls run one after another
+  let running = null; // the view transition that is animating now
+  let waiting = 0; // show() calls that have not started yet
 
   function renderBlock(block, ctx) {
-    const entry = catalog[block.type];
+    const entry = isBlock(block) && Object.hasOwn(catalog, block.type) ? catalog[block.type] : undefined;
     if (!entry) {
-      console.warn('[semantic-morph] Ignored a block whose type is not in the catalog:', block.type);
+      console.warn('[semantic-morph] Ignored a block whose type is not in the catalog:', block?.type ?? block);
       return null;
     }
-    const node = entry.render({ props: block.props || {}, children: block.children || [] }, ctx);
+    const node = entry.render({ props: propsOf(block), children: Array.isArray(block.children) ? block.children : [] }, ctx);
     ctx.nodes.set(block, node);
-    if (block.role) {
+    if (hasRole(block)) {
       const name = roleName(block.role);
       if (ctx.seen.has(name)) console.warn('[semantic-morph] Duplicate role on one screen; only the first is linked:', block.role);
       else {
@@ -27,7 +32,19 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
     return node;
   }
 
-  async function show(spec, { intent, source } = {}) {
+  // Calls are queued: each one is matched against the screen the previous call left, never against a screen that is
+  // about to be replaced. A call that arrives while an earlier morph is still animating cuts that animation short
+  // (the earlier screen is already in place), so the newest screen is not kept waiting.
+  function show(spec, options) {
+    waiting++;
+    running?.skipTransition();
+    const done = queue.then(() => { waiting--; return showNow(spec, options); });
+    queue = done.catch(() => {}); // a failed call must not block the ones after it
+    return done;
+  }
+
+  async function showNow(spec, { intent, source } = {}) {
+    if (!spec || !Array.isArray(spec.blocks)) throw new TypeError('[semantic-morph] show(spec): spec.blocks must be an array');
     const after = [];
     const ctx = { say: onSay, labels, after: (f) => after.push(f), seen: new Set(), nodes: new Map() };
     ctx.render = (b) => renderBlock(b, ctx); // used by container components to render their child blocks
@@ -41,13 +58,22 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
     for (const pr of pairs) {
       if (pr.how !== 'inferred') continue;
       const name = `auto-${++autoId}`;
+      pr.was = pr.prev.node.style.viewTransitionName;
       pr.prev.node.style.viewTransitionName = name;
       inferredNames.set(pr.next.block, name);
     }
 
+    let failed = null; // an error thrown while rendering, e.g. by a catalog component
     const update = () => {
-      stage.replaceChildren(...spec.blocks.map(ctx.render).filter(Boolean));
-      stage.dataset.screen = spec.id;
+      try {
+        // Render everything first: if a component throws, the screen that is showing stays as it is.
+        const nodes = spec.blocks.map(ctx.render).filter(Boolean);
+        stage.replaceChildren(...nodes);
+      } catch (error) {
+        failed = { error };
+        return;
+      }
+      stage.dataset.screen = spec.id ?? '';
       for (const [block, name] of inferredNames) {
         const node = ctx.nodes.get(block);
         if (node) node.style.viewTransitionName = name;
@@ -61,12 +87,19 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
     if (document.startViewTransition && !reduceMotion()) {
       // If the tab is hidden or transitions overlap, only the animation is skipped; the screen still updates.
       const t = document.startViewTransition(update);
+      running = t;
+      if (waiting) t.skipTransition(); // a newer screen is already queued: put this one in place without animating
       t.ready.catch(() => {});
       await t.finished.catch(() => {});
+      if (running === t) running = null;
     } else {
       update();
     }
     delete root.dataset.vt;
+    if (failed) {
+      for (const pr of pairs) if (pr.how === 'inferred') pr.prev.node.style.viewTransitionName = pr.was; // undo the names set for this call
+      throw failed.error;
+    }
     after.forEach((f) => f());
     onRender?.(spec, {
       continuity,

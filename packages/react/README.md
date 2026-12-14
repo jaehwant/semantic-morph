@@ -48,6 +48,7 @@ When `spec` changes, `planTransition` (a pure function) pairs the elements of th
 
 ## Known limitations
 
-- If `spec` changes again before a transition finishes, the second transition may fail to link inferred pairs. The screen still updates correctly.
+- Transitions run one at a time. If `spec` changes while a morph is running, that morph is cut short and the newest `spec` is shown next; a `spec` that was replaced before its turn is never rendered.
+- It calls `document.startViewTransition` with `flushSync` itself. It has not been tested together with React's own `<ViewTransition>` component or with a router's view transitions (for example Next.js); if both start a transition for the same update, one of them may be skipped.
 - Server rendering renders the first screen as is. Transitions happen only in the browser.
 - In Next.js it must be used inside a `'use client'` component. There is no Next.js example yet.

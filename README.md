@@ -245,7 +245,7 @@ Each sample is three files: `catalog.js` (the components the AI may use), `agent
 - **Text similarity is character-based.** It misses text that means the same thing in different words.
 - **No latency measurement with a real model**, and no user study of how the transitions feel.
 - **No browser tests.** The tests cover the pure logic and server rendering. Rapid repeated transitions, error recovery, and focus handling are not tested in a browser.
-- **React adapter:** if `spec` changes again before a transition finishes, the second transition may fail to link inferred pairs. The screen still updates correctly. There is no Next.js example yet.
+- **React adapter:** it starts view transitions itself and has not been tested together with React's own `<ViewTransition>` component or a router's view transitions (for example Next.js). There is no Next.js example yet.
 - **TypeScript types** are hand-written and have not been checked with the compiler.
 - Without View Transitions API support, or with reduced motion turned on, screens change without animation.
 

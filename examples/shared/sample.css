@@ -68,7 +68,7 @@ a { color: var(--accent); }
 
 /* Linked elements morph; ?slow=1 stretches the morph so it can be watched. */
 ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
-::view-transition-old(*), ::view-transition-new(*) { height: 100%; }
+::view-transition-old(*.sm), ::view-transition-new(*.sm) { height: 100%; }
 html.slow::view-transition-group(*), html.slow::view-transition-old(*), html.slow::view-transition-new(*) { animation-duration: 2.5s; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -16,8 +16,8 @@ const counter = () => { let n = 0; return () => ++n; };
 test('화면 기술을 그리고, role을 view-transition-name으로 붙인다', async () => {
   const html = renderToStaticMarkup(h(MorphStage, { spec: await screen('홈'), catalog, id: 'stage' }));
   assert.match(html, /^<main id="stage" data-screen="home">/);
-  assert.match(html, /<header class="hero" style="view-transition-name:r-header" data-role="header">/);
-  assert.match(html, /class="card"[^>]*data-say="Q&amp;A"[^>]*style="view-transition-name:r-nav-qna"/);
+  assert.match(html, /<header class="hero" style="view-transition-name:r-header;view-transition-class:sm" data-role="header">/);
+  assert.match(html, /class="card"[^>]*data-say="Q&amp;A"[^>]*style="view-transition-name:r-nav-qna;view-transition-class:sm"/);
   assert.equal((html.match(/class="card"/g) || []).length, 3);
 });
 

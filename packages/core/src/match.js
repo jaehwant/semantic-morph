@@ -20,6 +20,24 @@ export const WEIGHTS = { type: 0.45, text: 0.35, order: 0.2, anchor: 0.3, unique
 // Two roles are the same role exactly when they give the same name: matching and the browser agree.
 export const roleName = (role) => 'r-' + String(role).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}_-]/gu, '-');
 
+// Marks an element as semantic-morph's own in a view transition, so the CSS can leave everything else on the page alone.
+// PAIR_CLASS goes with every name set on a block's node, STAGE_CLASS on the stage while it is changing screens.
+export const PAIR_CLASS = 'sm';
+export const STAGE_CLASS = 'sm-stage';
+export function nameNode(node, name) {
+  node.style.viewTransitionName = name;
+  node.style.viewTransitionClass = name ? PAIR_CLASS : '';
+}
+// Names the stage for one transition and returns the function that takes the name off again.
+// A stage the host page has already named keeps its own name.
+let stageId = 0;
+export function nameStage(stage) {
+  if (!stage?.style || stage.style.viewTransitionName) return () => {};
+  stage.style.viewTransitionName = `sm-stage-${++stageId}`;
+  stage.style.viewTransitionClass = STAGE_CLASS;
+  return () => { stage.style.viewTransitionName = ''; stage.style.viewTransitionClass = ''; };
+}
+
 // Type name of placeholder blocks. They can link to any type.
 export const SKELETON = 'Skeleton';
 

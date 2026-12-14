@@ -1,18 +1,28 @@
-/* semantic-morph transition styles. The runtime sets <html data-vt="intent"> during a transition. */
-/* Paired elements (same view-transition-name) have their position and size morphed by the browser */
-::view-transition-group(*) {
+/* semantic-morph transition styles.
+ *
+ * Every rule here is limited to what semantic-morph itself put into the transition, so a host page's own
+ * view transitions and the page around the stage are left alone:
+ *   .sm        view-transition-class of a paired element (position and size are morphed by the browser)
+ *   .sm-stage  view-transition-class of the stage, set only while that stage is changing screens
+ *   <html data-vt="intent">  set by the runtime for the length of a transition
+ *
+ * Selecting by class needs view-transition-class (Chrome/Edge 125, Safari 18.2, Firefox 144). Older browsers
+ * that have view transitions still morph the pairs, with the browser's default timing and a plain cross-fade.
+ */
+::view-transition-group(*.sm),
+::view-transition-group(*.sm-stage) {
   animation-duration: .55s;
   animation-timing-function: cubic-bezier(.2, .9, .25, 1);
 }
-::view-transition-old(*), ::view-transition-new(*) { height: 100%; }
+::view-transition-old(*.sm), ::view-transition-new(*.sm) { height: 100%; }
 
-/* The rest of the screen (root), which has no pair, animates according to the transition intent */
-html[data-vt="drill"]::view-transition-old(root) { animation: .3s ease both vt-out-left; }
-html[data-vt="drill"]::view-transition-new(root) { animation: .45s .1s ease both vt-in-right; }
-html[data-vt="back"]::view-transition-old(root) { animation: .3s ease both vt-out-right; }
-html[data-vt="back"]::view-transition-new(root) { animation: .45s .1s ease both vt-in-left; }
-html[data-vt="expand"]::view-transition-old(root) { animation: .25s ease both vt-fade-out; }
-html[data-vt="expand"]::view-transition-new(root) { animation: .45s .1s ease both vt-rise; }
+/* The part of the stage that has no pair animates according to the transition intent. */
+html[data-vt="drill"]::view-transition-old(*.sm-stage) { animation: .3s ease both vt-out-left; }
+html[data-vt="drill"]::view-transition-new(*.sm-stage) { animation: .45s .1s ease both vt-in-right; }
+html[data-vt="back"]::view-transition-old(*.sm-stage) { animation: .3s ease both vt-out-right; }
+html[data-vt="back"]::view-transition-new(*.sm-stage) { animation: .45s .1s ease both vt-in-left; }
+html[data-vt="expand"]::view-transition-old(*.sm-stage) { animation: .25s ease both vt-fade-out; }
+html[data-vt="expand"]::view-transition-new(*.sm-stage) { animation: .45s .1s ease both vt-rise; }
 
 @keyframes vt-out-left { to { opacity: 0; transform: translateX(-48px); } }
 @keyframes vt-in-right { from { opacity: 0; transform: translateX(48px); } }
@@ -22,5 +32,6 @@ html[data-vt="expand"]::view-transition-new(root) { animation: .45s .1s ease bot
 @keyframes vt-rise { from { opacity: 0; transform: translateY(16px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  ::view-transition-group(*.sm), ::view-transition-old(*.sm), ::view-transition-new(*.sm),
+  ::view-transition-group(*.sm-stage), ::view-transition-old(*.sm-stage), ::view-transition-new(*.sm-stage) { animation: none !important; }
 }

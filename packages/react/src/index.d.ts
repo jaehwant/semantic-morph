@@ -4,7 +4,7 @@ import type { Block, Element, MatchResult, RenderReport, ScreenSpec, TypePairs, 
 /** Spread onto the root element of a catalog component: `<div {...morph}>`. Carries the ref and the view-transition-name. */
 export interface MorphProps {
   ref: Ref<any>;
-  style?: { viewTransitionName: string };
+  style?: { viewTransitionName: string; viewTransitionClass: string };
   'data-role'?: string;
 }
 

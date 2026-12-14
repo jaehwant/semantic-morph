@@ -1,5 +1,5 @@
 // Browser runtime: renders a screen description with the catalog and morphs the matched elements with the View Transitions API.
-import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole } from './match.js';
+import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole, nameNode, nameStage } from './match.js';
 import { defaultCatalog, defaultTypePairs, defaultLabels, reduceMotion } from './catalog.js';
 
 // Names for inferred pairs. One counter for the whole page, so two runtimes on one page never produce the same name.
@@ -25,7 +25,7 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
       if (ctx.seen.has(name)) console.warn('[semantic-morph] Duplicate role on one screen; only the first is linked:', block.role);
       else {
         ctx.seen.add(name);
-        node.style.viewTransitionName = name;
+        nameNode(node, name);
         node.dataset.role = block.role;
       }
     }
@@ -59,7 +59,7 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
       if (pr.how !== 'inferred') continue;
       const name = `auto-${++autoId}`;
       pr.was = pr.prev.node.style.viewTransitionName;
-      pr.prev.node.style.viewTransitionName = name;
+      nameNode(pr.prev.node, name);
       inferredNames.set(pr.next.block, name);
     }
 
@@ -76,7 +76,7 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
       stage.dataset.screen = spec.id ?? '';
       for (const [block, name] of inferredNames) {
         const node = ctx.nodes.get(block);
-        if (node) node.style.viewTransitionName = name;
+        if (node) nameNode(node, name);
       }
       // Update right away so a transition that starts before this animation ends is matched against the current screen
       prev = next.map((d) => ({ ...d, node: ctx.nodes.get(d.block) })).filter((d) => d.node);
@@ -86,7 +86,10 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
     root.dataset.vt = intent || spec.transition || 'swap'; // CSS picks the animation for each transition intent
     if (document.startViewTransition && !reduceMotion()) {
       // If the tab is hidden or transitions overlap, only the animation is skipped; the screen still updates.
+      // The stage is its own group for this transition: the intent animation moves the stage, not the page around it.
+      const unnameStage = nameStage(stage);
       const t = document.startViewTransition(update);
+      t.finished.catch(() => {}).then(unnameStage);
       running = t;
       if (waiting) t.skipTransition(); // a newer screen is already queued: put this one in place without animating
       t.ready.catch(() => {});
@@ -97,7 +100,7 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
     }
     delete root.dataset.vt;
     if (failed) {
-      for (const pr of pairs) if (pr.how === 'inferred') pr.prev.node.style.viewTransitionName = pr.was; // undo the names set for this call
+      for (const pr of pairs) if (pr.how === 'inferred') nameNode(pr.prev.node, pr.was); // undo the names set for this call
       throw failed.error;
     }
     after.forEach((f) => f());

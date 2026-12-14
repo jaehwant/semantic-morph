@@ -1,7 +1,6 @@
 {
   "name": "semantic-morph-react",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "description": "React adapter for semantic-morph: morph between AI-generated screens with the View Transitions API.",
   "type": "module",
@@ -11,13 +10,41 @@
       "default": "./src/index.js"
     }
   },
-  "files": ["src"],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "sideEffects": false,
   "dependencies": {
-    "semantic-morph": "*"
+    "semantic-morph": "^0.1.0"
   },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
+  },
+  "author": "jaehwan Park",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaehwant/semantic-morph.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/jaehwant/semantic-morph#readme",
+  "bugs": {
+    "url": "https://github.com/jaehwant/semantic-morph/issues"
+  },
+  "keywords": [
+    "generative-ui",
+    "view-transitions",
+    "ai",
+    "agents",
+    "ui",
+    "animation",
+    "morph",
+    "a2ui",
+    "react"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

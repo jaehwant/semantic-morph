@@ -2,6 +2,12 @@
 
 The core that pairs elements across AI-generated screens by meaning and morphs them without a visual break. It has no external dependencies.
 
+```bash
+npm install semantic-morph
+```
+
+Pre-1.0: the API may change. Docs, samples and a live demo: https://github.com/jaehwant/semantic-morph
+
 ## Pure logic (no DOM; works in Node, React, Next.js)
 
 ```js

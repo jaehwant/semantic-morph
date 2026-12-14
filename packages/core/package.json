@@ -1,7 +1,6 @@
 {
   "name": "semantic-morph",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "description": "Seamless, semantically matched transitions between AI-generated screens (View Transitions API).",
   "type": "module",
@@ -14,7 +13,9 @@
     "./transitions.css": "./src/transitions.css"
   },
   "files": [
-    "src"
+    "src",
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": [
     "*.css"
@@ -22,5 +23,28 @@
   "scripts": {
     "test": "node --test"
   },
-  "types": "./src/index.d.ts"
+  "types": "./src/index.d.ts",
+  "author": "jaehwan Park",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaehwant/semantic-morph.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/jaehwant/semantic-morph#readme",
+  "bugs": {
+    "url": "https://github.com/jaehwant/semantic-morph/issues"
+  },
+  "keywords": [
+    "generative-ui",
+    "view-transitions",
+    "ai",
+    "agents",
+    "ui",
+    "animation",
+    "morph",
+    "a2ui"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

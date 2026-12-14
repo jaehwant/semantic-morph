@@ -2,6 +2,12 @@
 
 The React adapter for semantic-morph. Matching uses the core's pure functions unchanged; only rendering and the transition are done the React way. It is written for React 18 and later and was checked on 19.3.1.
 
+```bash
+npm install semantic-morph semantic-morph-react
+```
+
+Pre-1.0: the API may change. Docs, samples and a live demo: https://github.com/jaehwant/semantic-morph
+
 ```jsx
 import { MorphStage } from 'semantic-morph-react';
 import { defaultTypePairs } from 'semantic-morph';

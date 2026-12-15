@@ -92,7 +92,7 @@ The tests use Node's built-in test runner (`node --test`).
 
 ## Usage
 
-The packages are not published. Inside this repository they resolve as the workspaces `semantic-morph` (`packages/core`) and `semantic-morph-react` (`packages/react`).
+Install from npm with `npm install semantic-morph` (and `semantic-morph-react` for React). Inside this repository the same names resolve to the workspaces `packages/core` and `packages/react`.
 
 ### Core: matching only
 

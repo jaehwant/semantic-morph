@@ -3,35 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>semantic-morph samples</title>
+<title>semantic-morph · screens an AI composes, drawn as the answer arrives</title>
+<meta name="description" content="A matching layer for generative UI: finds the same elements across two AI-generated screens and morphs them with the View Transitions API.">
 <link rel="stylesheet" href="shared/sample.css">
 <style>
-.list { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
-.list a { display: block; text-decoration: none; color: inherit; background: var(--sheet); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 18px 22px; }
-.list a:hover { outline: 1px solid var(--rule-strong); }
-.list strong { font-size: 17px; }
+main { max-width: 1040px; }
+main :is(h1, h2, p, span, strong, small) { word-break: keep-all; overflow-wrap: anywhere; }
+.top { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--ink-3); }
+.top b { color: var(--ink); font-size: 15px; letter-spacing: -.01em; }
+.top span { margin-left: auto; }
+.hero { margin: 36px 0 0; max-width: 860px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; letter-spacing: -.03em; }
+.hero p { margin: 14px 0 0; font-size: 17px; color: var(--ink-2); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.cta a { text-decoration: none; font-weight: 600; border-radius: var(--r-pill); padding: 10px 20px; border: 1px solid var(--rule-strong); color: var(--ink); background: var(--sheet); }
+.cta a.is-main { background: var(--hl); border-color: var(--hl); color: var(--on-hl); }
+.shot { display: block; margin: 28px 0 0; background: var(--sheet); border-radius: var(--r-card); box-shadow: var(--shadow); overflow: hidden; text-decoration: none; color: inherit; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; background: var(--sheet-2); }
+.shot small { display: block; padding: 10px 18px; font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--rule); }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.points li { background: var(--sheet); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 16px 20px; }
+.points strong { display: block; font-size: 15px; }
+.points span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.points code { font-size: 13px; color: var(--accent); }
+h2 { margin: 44px 0 0; font-size: 20px; letter-spacing: -.02em; }
+h2 + p { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
+.feat { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 16px 0 0; }
+.feat a { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--sheet); border-radius: var(--r-card); box-shadow: var(--shadow); overflow: hidden; }
+.feat a:hover, .shot:hover, .list a:hover { outline: 1px solid var(--rule-strong); }
+.feat img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; background: var(--sheet-2); border-bottom: 1px solid var(--rule); }
+.feat div { padding: 14px 18px 16px; }
+.feat strong { font-size: 16px; }
+.feat span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.list a { display: block; height: 100%; box-sizing: border-box; text-decoration: none; color: inherit; background: var(--sheet); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 16px 20px; }
+.list strong { font-size: 15px; }
 .list span { display: block; font-size: 14px; color: var(--ink-2); }
 .list em { display: block; font-style: normal; font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+.foot { margin: 40px 0 0; font-size: 13px; color: var(--ink-3); }
 </style>
 </head>
 <body>
 <main>
-  <h1 class="display" data-ko="semantic-morph 샘플">semantic-morph samples</h1>
-  <p class="crumbs"><a href="?lang=ko">한국어</a> · <a href="?lang=en">English</a></p>
-  <p data-ko="샘플마다 작은 컴포넌트 카탈로그로 화면을 조립하는 AI 도우미가 들어 있습니다. 화면이 바뀔 때 같은 뜻의 요소끼리 이어지며 움직입니다. 응답은 미리 적어 둔 것이라 오프라인에서도 됩니다. 주소 끝에 ?slow=1 을 붙이면 전환이 느리게 보입니다.">Each sample is an AI assistant whose screens are assembled from a small catalog of components. When the screen changes, the elements that mean the same thing morph into each other. Answers are canned, so everything runs offline. Add <code>?slow=1</code> to a sample's address to watch the morph slowly.</p>
+  <div class="top"><b>semantic-morph</b><a href="https://github.com/jaehwant/semantic-morph">GitHub</a><span><a href="?lang=ko">한국어</a> · <a href="?lang=en">English</a></span></div>
+
+  <section class="hero">
+    <h1 data-ko="말한 것과 지금 상태에 맞춰, 화면이 새로 그려집니다">Say what you need. The screen is composed for it, and drawn as the answer arrives.</h1>
+    <p data-ko="AI가 화면을 매번 새로 구성해도, 그대로인 요소는 사라지지 않고 제자리에서 새 자리로 이동합니다. semantic-morph는 두 화면에서 같은 요소를 찾아 이어 주는 작은 매칭 레이어입니다.">When an AI composes every screen anew, the things that are still the same should move, not vanish. semantic-morph is a small matching layer that finds the same elements across two AI-generated screens and carries them over.</p>
+    <div class="cta">
+      <a class="is-main sample" href="home/" data-ko="데모 열기">Open the demo</a>
+      <a href="https://github.com/jaehwant/semantic-morph#quick-start" data-ko="코드 보기">See the code</a>
+    </div>
+  </section>
+
+  <a class="shot sample" href="home/">
+    <img data-src="../docs/images/home.gif" data-ko-src="../docs/images/home.ko.gif" width="800" height="500" alt="A typed sentence is answered with a screen drawn block by block; the menus of the previous screen move into it" data-ko-alt="입력한 문장에 맞는 화면이 블록 단위로 그려지고, 이전 화면의 메뉴가 새 화면으로 이동한다">
+    <small data-ko="업무 홈 데모를 원래 속도로 녹화한 것입니다. 화면을 구성하는 부분과 답이 도착하는 속도는 모델 대신 규칙으로 흉내 낸 것입니다. 눌러서 직접 해 보세요.">The work home demo, recorded at normal speed. The composer and the arrival speed are a rule-based stand-in for a model. Click to try it.</small>
+  </a>
+
+  <ul class="points">
+    <li><strong data-ko="1. 문장마다 다른 화면">1. A screen for each sentence</strong>
+      <span data-ko="“오후 회의 준비해야 해”, “다음 주에 부산 출장 가야 해”. 문장마다 필요한 메뉴를 모아 그 일의 화면을 구성합니다.">“I need to prepare for the afternoon meeting”, “I have to travel to Busan next week”: each gets a screen gathered from the menus that job needs.</span></li>
+    <li><strong data-ko="2. 상태에 따라 달라지는 화면">2. Composed for the visitor's state</strong>
+      <span data-ko="누가, 언제 접속했는지, 하다 만 일, 앞에서 처리한 일에 따라 홈도, 같은 문장의 화면도 달라집니다.">Who is connecting, when, what they left unfinished and what they just did change the home and what the same sentence leads to.</span></li>
+    <li><strong data-ko="3. 답이 도착하는 동안 그리기">3. Drawn while the answer arrives</strong>
+      <span data-ko="도착한 블록부터 그립니다. 이전 화면의 메뉴는 자신을 대신할 블록이 올 때까지 남았다가 그 블록으로 모핑됩니다.">Blocks are drawn as they come in. A menu of the previous screen stays until the block that replaces it arrives, then morphs into it.</span></li>
+  </ul>
+
+  <h2 data-ko="더 보기">More to watch</h2>
+  <p data-ko="모두 브라우저에서 바로 실행됩니다. 응답은 미리 준비된 것이라 키나 서버가 필요 없습니다.">All of them run in the browser. The answers are prepared in advance, so no key or server is needed.</p>
+  <div class="feat">
+    <a class="sample" href="replay/"><img loading="lazy" data-src="../docs/images/replay.gif" data-ko-src="../docs/images/replay.ko.gif" width="800" height="500" alt="A recorded conversation written by a model, drawn block by block" data-ko-alt="모델이 쓴 대화가 블록 단위로 그려진다">
+      <div><strong data-ko="실제 모델이 쓴 화면 재생">Screens a real model wrote</strong>
+      <span data-ko="모델이 만든 대화 6개를 녹화된 그대로 재생합니다. role을 알려 준 기록과 알려 주지 않은 기록을 비교할 수 있습니다.">Six conversations written by a model, replayed as recorded. Compare the recordings made with and without the role guide.</span></div></a>
+    <a class="sample" href="project/"><img loading="lazy" data-src="../docs/images/project.gif" data-ko-src="../docs/images/project.ko.gif" width="800" height="500" alt="Twenty-four tasks move from a board to a timeline" data-ko-alt="업무 24건이 보드에서 일정표로 이동한다">
+      <div><strong data-ko="프로젝트 관리">Project workspace</strong>
+      <span data-ko="업무 24건이 보드, 일정표, 표, 담당자별 보기 사이를 한꺼번에 이동합니다. 모핑을 끄고 비교할 수 있습니다.">Twenty-four tasks move together between a board, a timeline, a table and a by-person view. Turn the morph off to compare.</span></div></a>
+    <a class="sample" href="analytics/"><img loading="lazy" data-src="../docs/images/analytics.gif" width="800" height="500" alt="A dashboard turns into an investigation of a revenue drop" data-ko-alt="대시보드가 매출 하락 조사 화면으로 바뀐다">
+      <div><strong data-ko="분석 대시보드">Analytics workspace</strong>
+      <span data-ko="“매출이 왜 떨어졌어?”라고 물으면 대시보드가 조사 화면으로 바뀌고, 원인이 된 행이 카드로 나옵니다.">Ask “Why did revenue drop?” and the dashboard becomes an investigation; the rows that explain the drop come out as findings.</span></div></a>
+  </div>
+
+  <h2 data-ko="다른 샘플">Other samples</h2>
+  <p data-ko="기능 하나씩을 작게 보여 줍니다. 주소 끝에 ?slow=1 을 붙이면 전환이 느리게 보입니다.">Each shows one thing in a small page. Add ?slow=1 to a sample's address to watch the morph slowly.</p>
   <ul class="list">
-    <li><a href="home/"><strong data-ko="업무 홈 (전체 화면) · 여기부터">Work home (full screen) · start here</strong>
-      <span data-ko="하려는 일을 문장으로 말하면 그 문장에 맞는 화면이 블록 단위로 그려집니다. 누가, 언제 접속했는지와 앞에서 한 일에 따라 같은 문장도 다른 화면이 됩니다.">Say what you need to do and a screen for that sentence is drawn block by block. Who is connecting, when, and what was done earlier make the same sentence a different screen.</span>
-      <em data-ko="보여 주는 것: 말과 상태에 맞춰 짜이는 화면 · 답이 도착하는 동안 그리기 · 이전 화면의 요소가 이어짐">Shows: a screen composed from what is said and the visitor's state · drawing while the answer arrives · elements carried over</em></a></li>
-    <li><a href="replay/"><strong data-ko="모델이 쓴 화면 재생">Screens written by a model</strong>
-      <span data-ko="실제 모델이 만든 대화 6개를 그대로 재생합니다. 답이 오는 대로 블록이 하나씩 그려지고, 이전 화면의 요소가 이어집니다.">Six conversations a real model wrote, replayed as recorded. Blocks are drawn one by one as the answer arrives, and elements of the previous screen carry over.</span>
-      <em data-ko="보여 주는 것: AI 답변에 따라 새로 그려지는 화면 · role을 알려 준 기록과 알려 주지 않은 기록 비교">Shows: a screen drawn from each AI answer · recordings with and without the role guide</em></a></li>
-    <li><a href="project/"><strong data-ko="프로젝트 관리 (전체 화면)">Project workspace (full screen)</strong>
-      <span data-ko="업무 24건이 보드, 일정표, 표, 담당자별 보기 사이를 한꺼번에 이동합니다. 모핑을 끄고 비교할 수 있습니다.">Twenty-four tasks move together between a board, a timeline, a table and a by-person view. Turn the morph off to compare.</span>
-      <em data-ko="보여 주는 것: 화면 전체 단위의 모핑 · 같은 업무가 카드, 막대, 행, 머리말로">Shows: morphing a whole app screen · one task as a card, a bar, a row and a heading</em></a></li>
-    <li><a href="analytics/"><strong data-ko="분석 대시보드 (전체 화면)">Analytics workspace (full screen)</strong>
-      <span data-ko="&quot;매출이 왜 떨어졌어?&quot;라고 물으면 대시보드가 조사 화면으로 바뀝니다. 지표는 머리말과 칩으로, 원인이 된 행은 카드로 이어집니다.">Ask "Why did revenue drop?" and the dashboard becomes an investigation: the metric becomes the heading, and the rows that explain the drop come out of their panels as findings.</span>
-      <em data-ko="보여 주는 것: 질문에 따라 화면 전체가 재구성 · 세 패널의 행이 원인 카드로">Shows: a question recomposes the whole screen · rows from three panels become findings</em></a></li>
     <li><a href="workspace/"><strong data-ko="접속자에 맞게 바뀌는 업무 홈">Work home that adapts to the visitor</strong>
       <span data-ko="고정 화면이 아닙니다. 누가 접속했는지, 하다 만 일, 시점, 방금 한 말로 화면을 다시 짭니다.">Not a fixed layout: the screen is composed from who is connecting, what they left unfinished, the time and what they say.</span>
       <em data-ko="보여 주는 것: 같은 메뉴가 접속자마다 새 자리와 크기로 이동">Shows: the same menus move and resize for each visitor · English and Korean (?lang=ko)</em></a></li>
@@ -53,12 +108,18 @@
     <li><a href="react/"><strong data-ko="React 어댑터">React adapter</strong>
       <span data-ko="같은 매칭을 React 컴포넌트로 씁니다.">The same matching with React components.</span></a></li>
   </ul>
+
+  <p class="foot"><span data-ko="Apache-2.0 · 출시 전 프로토타입입니다. 샘플의 사람, 숫자, 문서는 모두 지어낸 것입니다.">Apache-2.0 · a pre-release prototype. People, numbers and documents in the samples are made up.</span> · <a href="https://github.com/jaehwant/semantic-morph">github.com/jaehwant/semantic-morph</a> · <a href="../llms.txt">llms.txt</a></p>
 </main>
 <script type="module">
 import { lang, applyLang } from './shared/i18n.js';
 applyLang();
+for (const img of document.querySelectorAll('img[data-src]')) {
+  img.src = (lang === 'ko' && img.dataset.koSrc) || img.dataset.src;
+  if (lang === 'ko' && img.dataset.koAlt) img.alt = img.dataset.koAlt;
+}
 // Keep the chosen language when opening a sample.
-if (new URLSearchParams(location.search).has('lang')) for (const a of document.querySelectorAll('.list a')) a.href += `?lang=${lang}`;
+if (new URLSearchParams(location.search).has('lang')) for (const a of document.querySelectorAll('.list a, a.sample')) a.href += `?lang=${lang}`;
 </script>
 </body>
 </html>

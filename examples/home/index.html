@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work home · semantic-morph sample</title>
+<link rel="stylesheet" href="../shared/sample.css">
+<link rel="stylesheet" href="../shared/app.css">
+<link rel="stylesheet" href="../workspace/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="app-side">
+    <div class="app-brand"><i>✦</i><div><span data-ko="업무 홈">Work home</span><small data-ko="말과 상태에 맞춰 짜이는 화면">Composed from what you say and where you are</small></div></div>
+    <div class="app-group" data-ko="누가 접속했나">Who is connecting</div>
+    <button class="app-nav" data-ctx="persona:member" data-ko="팀원">Team member</button>
+    <button class="app-nav" data-ctx="persona:lead" data-ko="팀장">Team lead</button>
+    <button class="app-nav" data-ctx="persona:newcomer" data-ko="신규 입사자">New joiner</button>
+    <div class="app-group" data-ko="지난번에 하다 만 일">Left unfinished last time</div>
+    <button class="app-nav" data-ctx="last:none" data-ko="없음">Nothing</button>
+    <button class="app-nav" data-ctx="last:leave" data-ko="휴가 신청 작성">Time-off request</button>
+    <button class="app-nav" data-ctx="last:report" data-ko="주간 보고 작성">Weekly report</button>
+    <div class="app-group" data-ko="언제">When</div>
+    <button class="app-nav" data-ctx="time:morning" data-ko="평일 아침">A weekday morning</button>
+    <button class="app-nav" data-ctx="time:monthend" data-ko="월말">Month end</button>
+    <div class="app-foot">
+      <span data-ko="샘플입니다. 사람, 숫자, 문서는 지어낸 것이고, 화면을 짜는 부분과 답이 도착하는 속도는 모델 대신 규칙으로 흉내 낸 것입니다.">A sample. People, numbers and documents are made up. The part that composes the screen, and the speed at which its answer arrives, are a rule-based stand-in for a model.</span>
+      <a href="../" data-ko="← 샘플 목록">← All samples</a>
+    </div>
+  </aside>
+  <header class="app-top">
+    <form class="app-ask hm-ask" id="ask"><b>✦</b><input id="ask-field" type="text" autocomplete="off" placeholder="Say what you need to do…" data-ko-placeholder="하려는 일을 말해 보세요…" aria-label="Ask the assistant" data-ko-label="도우미에게 말하기"></form>
+    <div class="app-opts">
+      <label><input type="checkbox" id="opt-morph" checked> <span data-ko="모핑">Morph</span></label>
+      <label><input type="checkbox" id="opt-slow"> <span data-ko="느리게">Slow</span></label>
+      <label><input type="checkbox" id="opt-roles" checked> <span>role</span></label>
+    </div>
+  </header>
+  <div class="app-main">
+    <div class="hm-say"><span data-ko="이렇게 말해 보세요">Try saying</span><div id="tips"></div></div>
+    <div id="stage" class="app-stage hm-stage" aria-live="polite"></div>
+  </div>
+</div>
+<div class="app-status" id="status" role="status"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

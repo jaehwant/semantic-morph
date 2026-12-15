@@ -61,6 +61,21 @@ export const catalog = {
     slot: true,
   },
 
+  // How much of an allowance is used.
+  Meter: {
+    render: ({ props }) =>
+      h('div', { class: 'ws-meter' }, [
+        h('div', {}, [h('strong', {}, props.label), h('span', {}, props.caption)]),
+        h('i', {}, [h('b', { style: `width:${Math.max(0, Math.min(100, Math.round((props.value / props.max) * 100)))}%` })]),
+      ]),
+    text: (p) => p.label || '',
+  },
+
+  // Blocks of the previous screen that the arriving answer has not replaced yet (see shared/stream.js).
+  Stale: {
+    render: ({ children }, ctx) => h('div', { class: 'ws-stale', 'aria-hidden': 'true' }, children.map((c) => ctx.render(c))),
+  },
+
   Cards: {
     render: ({ children }, ctx) => h('div', { class: 'ws-cards' }, children.map((c) => ctx.render(c))),
   },

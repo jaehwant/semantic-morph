@@ -5,46 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work home that adapts to the visitor · semantic-morph sample</title>
 <link rel="stylesheet" href="../shared/sample.css">
+<link rel="stylesheet" href="style.css">
 <style>
 .visit { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 0 16px; padding: 14px 16px; border: 1px dashed var(--rule-strong); border-radius: var(--r-inner); }
 .visit legend { font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 0 6px; }
 .visit label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); }
 .visit select { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--r-field); padding: 7px 10px; }
-.ws-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-.ws-tile, .ws-focus { display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: inherit; border-radius: var(--r-inner); padding: 12px 14px; min-width: 0; }
-.ws-tile { cursor: pointer; background: var(--sheet); border: 1px solid var(--rule); }
-.ws-tile[data-say]:hover { border-color: var(--rule-strong); }
-.ws-tile.is-m { grid-column: span 3; padding: 16px 18px; }
-.ws-tile.is-s { grid-column: span 2; }
-.ws-tile.is-s .ws-summary { font-size: 12px; }
-.ws-focus { background: var(--accent-tint); padding: 18px 20px; }
-.ws-head { display: flex; align-items: center; gap: 8px; }
-.ws-label { font-weight: 700; }
-.ws-tile.is-m .ws-label { font-size: 17px; }
-.ws-focus .ws-label { font-size: 20px; letter-spacing: -.01em; }
-.ws-badge { font-size: 12px; font-weight: 700; color: var(--on-hl); background: var(--hl); border-radius: var(--r-pill); padding: 1px 8px; }
-.ws-summary { font-size: 13px; color: var(--ink-2); }
-.ws-focus ul { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 14px; color: var(--ink-2); }
-.ws-notice { margin: 0; background: var(--ok-tint); color: var(--ok); border-radius: var(--r-field); padding: 10px 14px; font-size: 14px; font-weight: 600; }
-.ws-check { margin: 0; border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 10px 16px 14px; display: grid; gap: 6px; }
-.ws-check legend { font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 0 6px; }
-.ws-check label { display: flex; gap: 10px; align-items: center; font-size: 14px; }
-.ws-check input:checked + span { color: var(--ink-3); text-decoration: line-through; }
-.ws-fields { margin: 0; display: grid; gap: 8px; border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 14px 16px; }
-.ws-fields div { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; }
-.ws-fields dt { font-size: 13px; color: var(--ink-3); }
-.ws-fields dd { margin: 0; font-size: 14px; font-weight: 600; }
-.ws-fields .sm-field { width: 100%; border-radius: var(--r-field); font-weight: 400; }
-.ws-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-.ws-card { display: flex; flex-direction: column; gap: 4px; background: var(--sheet); border: 1px solid var(--rule); border-left: 4px solid var(--hl); border-radius: var(--r-field); padding: 12px 14px; min-width: 0; }
-.ws-card strong { font-size: 14px; }
-.ws-meta { font-size: 12px; color: var(--warn); font-weight: 600; }
-.ws-card p { margin: 0; font-size: 13px; color: var(--ink-2); }
-.ws-card-actions, .ws-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ws-card-actions { margin-top: 8px; }
-.sm-btn.is-primary { background: var(--hl); color: var(--on-hl); border-color: var(--hl); }
-.sm-btn.is-primary:hover { background: var(--accent); }
-@media (max-width: 520px) { .ws-tile.is-m, .ws-tile.is-s { grid-column: span 3; } }
 </style>
 </head>
 <body>

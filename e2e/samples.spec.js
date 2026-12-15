@@ -132,3 +132,53 @@ test('replay: a recorded model answer is drawn block by block and ends on the re
   await expect(page.locator('#log small').first()).toHaveText(/role 0 · inferred/);
   expect(errors).toEqual([]);
 });
+
+test('work home, full screen: a sentence draws its screen block by block, and the state changes what is offered', async ({ page }) => {
+  const errors = watch(page);
+  await page.setViewportSize({ width: 1360, height: 860 });
+  await page.goto('/examples/home/?lang=en');
+  const stage = page.locator('#stage'), tips = page.locator('#tips button');
+  await expect(stage.locator('.ws-tile').first()).toBeVisible();
+  await ready(page);
+  await expect(tips.first()).toHaveText('What should I do first today?');
+
+  // Typed: the sentence is echoed, the old screen stays dimmed underneath, and blocks arrive one after another.
+  await page.locator('#ask-field').fill('I have to travel to Busan next week');
+  await page.locator('#ask-field').press('Enter');
+  await expect(stage).toHaveAttribute('data-screen', 'pending');
+  await expect(stage.locator('.sm-bubble')).toHaveText('I have to travel to Busan next week');
+  await expect(stage.locator('.ws-stale .ws-tile').first()).toBeVisible();
+  await expect(status(page)).toHaveText(/blocks arrived/);
+  await expect(status(page)).toHaveText('8 elements carried over from the previous screen (role 8 · inferred 0)', { timeout: 15000 });
+  await ready(page);
+  await expect(stage.locator('.ws-stale, .sm-skeleton, .sm-bubble')).toHaveCount(0);
+  await expect(stage.locator('.ws-card')).toHaveCount(3);
+  await expect(page.locator('#ask-field')).toHaveValue('');
+
+  // An action changes the state, and the next screens follow it.
+  await stage.getByRole('button', { name: 'Submit the travel request' }).click();
+  await expect(stage.locator('.ws-notice')).toBeVisible({ timeout: 15000 });
+  await ready(page);
+  await expect(tips.filter({ hasText: 'Busan' })).toHaveCount(0);
+
+  // Another visitor at another time: the home is composed again and other sentences are offered. Without roles.
+  await page.locator('#opt-roles').uncheck();
+  await page.locator('[data-ctx="persona:lead"]').click();
+  await ready(page);
+  await page.locator('[data-ctx="time:monthend"]').click();
+  await expect(stage.locator('.ws-focus .ws-label')).toHaveText('Expenses');
+  await ready(page);
+  await expect(status(page)).toHaveText(/role 0 · inferred [1-9]/);
+  await expect(tips.first()).toHaveText('I need to file this month’s expenses');
+  await tips.filter({ hasText: 'Anything waiting for my approval?' }).click();
+  await expect(stage).toHaveAttribute('data-screen', /lead-task-approval/, { timeout: 15000 });
+  await ready(page);
+  await expect(stage.locator('.ws-card')).toHaveCount(4);
+
+  // Something the sample has no screen for.
+  await page.locator('#ask-field').fill('Order me a pizza');
+  await page.locator('#ask-field').press('Enter');
+  await expect(stage.locator('.sm-answer').filter({ hasText: 'no menu for that' })).toBeVisible({ timeout: 15000 });
+  await expect(stage.locator('.ws-stale')).toHaveCount(0, { timeout: 15000 });
+  expect(errors).toEqual([]);
+});

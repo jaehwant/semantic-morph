@@ -20,7 +20,7 @@ export const setContext = (c) => { context = { ...context, ...c }; resetState();
 // What has been done in this visit. Actions on a task screen change it, and every screen is composed from it.
 let state;
 export function resetState() {
-  state = { leave: 'draft', agendaSent: false, notice: '', docs: null };
+  state = { leave: 'draft', agendaSent: false, expense: 'open', report: 'draft', trip: 'none', notice: '', docs: null };
 }
 resetState();
 
@@ -44,7 +44,7 @@ const WIDGETS = {
   approval: {
     label: () => t('결재', 'Approvals'),
     summary: (c) => {
-      const n = pending(), mine = state.leave === 'submitted' ? t(' · 휴가 신청 진행 중', ' · time-off request in progress') : '';
+      const n = pending(), mine = (state.leave === 'submitted' ? t(' · 휴가 신청 진행 중', ' · time-off request in progress') : '') + (state.trip === 'submitted' ? t(' · 출장 신청 진행 중', ' · travel request in progress') : '');
       if (c.persona === 'lead') return (n ? t(`내 승인을 기다리는 문서 ${n}건`, `${n} documents waiting for you`) : t('기다리는 문서 없음', 'Nothing waiting for you')) + mine;
       if (c.persona === 'newcomer') return t('올린 문서 없음', 'Nothing submitted yet') + mine;
       return (n ? t(`반려 ${n}건, 진행 중 1건`, `${n} returned, 1 in progress`) : t('진행 중 2건', '2 in progress')) + mine;
@@ -72,15 +72,15 @@ const WIDGETS = {
   },
   report: {
     label: () => t('주간 보고', 'Weekly report'),
-    summary: (c) => (c.last === 'report' ? t('초안 60% 작성됨', 'Draft 60% written') : t('금요일 마감', 'Due Friday')),
-    badge: (c) => (c.last === 'report' ? t('작성 중', 'Draft') : ''),
+    summary: (c) => (state.report === 'submitted' ? t('이번 주 보고 제출함', 'This week’s report is in') : c.last === 'report' ? t('초안 60% 작성됨', 'Draft 60% written') : t('금요일 마감', 'Due Friday')),
+    badge: (c) => (state.report === 'submitted' ? t('제출함', 'Sent') : c.last === 'report' ? t('작성 중', 'Draft') : ''),
     items: () => [t('이번 주 한 일: 3개 적음', 'Done this week: 3 items written'), t('다음 주 계획: 비어 있음', 'Plan for next week: empty'), t('이슈: 비어 있음', 'Issues: empty')],
     words: /보고|리포트|report/i,
   },
   expense: {
     label: () => t('경비', 'Expenses'),
-    summary: (c) => (c.time === 'monthend' ? t('정산 마감 이틀 전 · 미제출 2건', 'Closing in 2 days · 2 not submitted') : t('이번 달 사용 3건', '3 this month')),
-    badge: (c) => (c.time === 'monthend' ? 'D-2' : ''),
+    summary: (c) => (state.expense === 'submitted' ? t('이번 달 정산 제출함', 'This month’s claim is in') : c.time === 'monthend' ? t('정산 마감 이틀 전 · 미제출 2건', 'Closing in 2 days · 2 not submitted') : t('이번 달 사용 3건 · 미제출 2건', '3 this month · 2 not submitted')),
+    badge: (c) => (state.expense === 'submitted' ? t('제출함', 'Sent') : c.time === 'monthend' ? 'D-2' : ''),
     items: () => [t('택시 · 12월 3일 · 영수증 있음', 'Taxi · Dec 3 · receipt attached'), t('점심 회의 · 12월 8일 · 영수증 없음', 'Lunch meeting · Dec 8 · no receipt')],
     words: /경비|정산|영수증|expense|receipt/i,
   },
@@ -188,7 +188,125 @@ const TASKS = {
     ],
     used: c.persona === 'lead' ? ['team'] : [],
   }),
+  expense: (c) => ({
+    summary: c.time === 'monthend' ? t('정산 마감 이틀 전 · 미제출 2건', 'Closing in 2 days · 2 not submitted') : t('이번 달 사용 3건 · 미제출 2건', '3 this month · 2 not submitted'),
+    why: c.time === 'monthend' ? t('마감이 이틀 남아서 제출할 것부터 놓았어요. 영수증이 없는 건은 회의 기록에서 참석자를 찾아 두었어요.', 'Closing is two days away, so what has to be submitted comes first. For the one without a receipt I found the attendees in the meeting record.')
+      : t('이번 달 쓴 것과 아직 제출하지 않은 것을 모았어요.', 'What you spent this month and what is not submitted yet.'),
+    blocks: [
+      { type: 'Meter', props: { label: t('이번 달 사용', 'Spent this month'), value: 42, max: 60, caption: t('42만 원 / 한도 60만 원', '$420 of a $600 allowance') } },
+      { type: 'Checklist', props: { title: t('제출할 것', 'To submit'), items: [
+        { text: t('택시 · 12월 3일 · 1만 8천 원 · 영수증 있음', 'Taxi · Dec 3 · $18 · receipt attached'), done: true },
+        { text: t('점심 회의 · 12월 8일 · 6만 4천 원 · 영수증 없음', 'Lunch meeting · Dec 8 · $64 · no receipt'), done: false },
+      ] } },
+      { type: 'Cards', children: [
+        card('meeting', t('12월 8일 점심 회의 기록', 'record of the Dec 8 lunch'), t('참석자 4명이 기록에 있어요. 영수증 대신 참석자 확인서로 낼 수 있어요.', 'Four attendees are on record. An attendee confirmation can stand in for the receipt.')),
+        ...(c.persona !== 'lead' && pending() ? [card('approval', t('반려된 정산 1건', '1 claim was returned'), t('같은 점심 회의 건이에요. 여기서 함께 다시 올라가요.', 'It is the same lunch. It goes back together with this claim.'))] : []),
+      ] },
+      { type: 'Actions', props: { items: [t('정산 올리기', 'Submit the claim'), HOME()] } },
+    ],
+    used: ['meeting', ...(c.persona !== 'lead' && pending() ? ['approval'] : [])],
+  }),
+  report: () => ({
+    summary: t('금요일 마감 · 초안 60%', 'Due Friday · draft 60% written'),
+    why: t('이번 주 기록에서 초안을 채웠어요. 이슈 칸은 팀 현황의 지연 과제에서 가져왔어요.', 'The draft is filled in from this week’s records. The issue comes from the late task in the team status.'),
+    blocks: [
+      { type: 'Fields', props: { items: [
+        { label: t('이번 주 한 일', 'Done this week'), value: t('지표 화면 개편, 데이터 이관 2차, 고객 인터뷰 3건', 'Metrics page redesign, data migration phase 2, 3 customer interviews'), editable: true },
+        { label: t('다음 주 계획', 'Next week'), value: state.leave === 'submitted' ? t('내년 계획 초안 검토 (24일부터 휴가)', 'Review the draft plan for next year (out from the 24th)') : t('내년 계획 초안 검토', 'Review the draft plan for next year'), editable: true },
+        { label: t('이슈', 'Issues'), value: t('데이터 이관 이틀 지연', 'Data migration is two days late') },
+      ] } },
+      { type: 'Cards', children: [
+        card('meeting', t('오늘 14:00 회의에서 공유', 'shared at today’s 14:00 sync'), t('안건 1의 자료로 쓰여요. 회의 전에 내면 참석자가 미리 볼 수 있어요.', 'It is the material for agenda item 1. Sent before the meeting, attendees can read it first.')),
+        card('team', t('지연 과제 1건', '1 task is late'), t('데이터 이관이 이틀 지났어요. 이슈 칸에 넣어 두었어요.', 'The data migration is two days over. It is in the issues field.')),
+      ] },
+      { type: 'Actions', props: { items: [t('보고 제출하기', 'Submit the report'), HOME()] } },
+    ],
+    used: ['meeting', 'team'],
+  }),
+  onboarding: () => ({
+    summary: t('체크리스트 3 / 8 완료', 'Checklist 3 of 8 done'),
+    why: t('이번 주 안에 끝내야 하는 것부터 놓았어요. 오늘 회의와 팀 소개를 함께 가져왔어요.', 'What has to be done this week comes first. Today’s meeting and the team intro came along.'),
+    blocks: [
+      { type: 'Checklist', props: { title: t('첫 주에 할 것', 'Your first week'), items: [
+        { text: t('계정과 메일 설정', 'Set up account and mail'), done: true },
+        { text: t('근로 계약서 서명', 'Sign the employment contract'), done: true },
+        { text: t('사원증 발급', 'Get your badge'), done: true },
+        { text: t('보안 교육 수강 (20분) · 이번 주 마감', 'Security training (20 min) · due this week'), done: false },
+        { text: t('장비 수령 확인', 'Confirm equipment pickup'), done: false },
+        { text: t('팀 소개 문서 읽기', 'Read the team intro'), done: false },
+      ] } },
+      { type: 'Cards', children: [
+        card('meeting', t('오늘 14:00 첫 주간 회의', 'your first weekly sync, today 14:00'), t('회의실 B · 자기소개 1분을 준비하면 돼요.', 'Room B · prepare a one-minute introduction.')),
+        card('team', t('멘토는 이OO', 'your mentor is S. L.'), t('오늘 자리에 있어요. 장비 수령을 함께 가 줄 수 있어요.', 'In the office today, and can go with you to pick up your equipment.')),
+        card('notice', t('보안 점검 일정', 'security check schedule'), t('보안 교육을 마쳐야 점검 대상에서 빠져요.', 'Finishing the security training takes you off the check list.')),
+      ] },
+      { type: 'Actions', props: { items: [HOME()] } },
+    ],
+    used: ['meeting', 'team', 'notice'],
+  }),
 };
+
+// Jobs that belong to no single menu. The screen is built from several menus at once.
+const TODAY = {
+  meeting: (c) => (c.time === 'morning' ? [t('14:00 주간 회의', 'the 14:00 weekly sync'), t('준비할 것 2건이 남아 있어요.', 'Two things are left to prepare.')] : null),
+  approval: (c) => (!pending() ? null : c.persona === 'lead' ? [t(`문서 ${pending()}건`, `${pending()} documents`), t('외부 교육은 오늘 마감이에요.', 'The external training is due today.')] : [t('반려된 정산 1건', '1 returned claim'), t('영수증만 붙이면 다시 올릴 수 있어요.', 'Attach the receipt and it can go back.')]),
+  expense: (c) => (state.expense === 'submitted' ? null : c.time === 'monthend' ? [t('마감 이틀 전', 'closing in 2 days'), t('미제출 2건을 오늘 올리는 게 좋아요.', 'Best to submit the 2 open items today.')] : null),
+  report: (c) => (state.report === 'submitted' || c.persona === 'newcomer' ? null : [t('금요일 마감', 'due Friday'), c.last === 'report' ? t('초안이 60% 작성돼 있어요.', 'The draft is 60% written.') : t('이번 주 기록으로 초안을 채울 수 있어요.', 'The draft can be filled in from this week’s records.')]),
+  leave: (c) => (c.last === 'leave' && state.leave !== 'submitted' ? [t('작성하던 신청서', 'your draft request'), t('사유만 적으면 올릴 수 있어요.', 'Only the reason is missing.')] : null),
+  onboarding: (c) => (c.persona === 'newcomer' ? [t('보안 교육 20분', 'security training, 20 min'), t('이번 주 안에 들어야 해요.', 'It has to be done this week.')] : null),
+  team: (c) => (c.persona === 'lead' ? [t('지연 과제 1건', '1 late task'), t('데이터 이관이 이틀 지났어요.', 'The data migration is two days over.')] : null),
+};
+const SPECIAL = {
+  today: (c) => {
+    const picks = rank(c, null).map((w) => ({ id: w.id, line: TODAY[w.id]?.(c) })).filter((w) => w.line).slice(0, 4);
+    return {
+      title: t('오늘 할 일', 'Today'),
+      subtitle: t(`${WHO[c.persona]()} · ${c.time === 'morning' ? '평일 아침' : '월말'} 기준으로 ${picks.length}가지`, `${picks.length} things for ${WHO[c.persona]()} on ${c.time === 'morning' ? 'a weekday morning' : 'a month-end day'}`),
+      why: t('메뉴마다 오늘 걸려 있는 일을 확인해서, 급한 순서로 골랐어요.', 'I checked what each menu has for today and picked by urgency.'),
+      blocks: [{ type: 'Cards', children: picks.map((w) => card(w.id, w.line[0], w.line[1], [WIDGETS[w.id].label()])) }, { type: 'Actions', props: { items: [HOME()] } }],
+      used: picks.map((w) => w.id),
+    };
+  },
+  trip: () => ({
+    title: t('부산 출장 · 12월 21일 ~ 23일', 'Trip to Busan · Dec 21 – 23'),
+    subtitle: t('출장 신청서를 미리 채웠어요', 'The travel request is filled in'),
+    why: t('출장에는 메뉴가 따로 없어서, 관련된 메뉴에서 필요한 것을 모아 한 화면으로 만들었어요.', 'There is no menu for travel, so this screen gathers what it needs from the menus it touches.'),
+    blocks: [
+      { type: 'Fields', props: { items: [
+        { label: t('목적', 'Purpose'), value: t('고객사 방문', 'Customer visit'), editable: true },
+        { label: t('기간', 'Dates'), value: t('12월 21일 ~ 23일 (2박 3일)', 'Dec 21 – 23 (2 nights)') },
+        { label: t('교통 · 숙소', 'Travel · stay'), value: t('KTX 왕복 · 숙소 2박', 'Return train · 2 hotel nights') },
+        { label: t('예상 경비', 'Estimated cost'), value: t('38만 원', '$380') },
+      ] } },
+      { type: 'Cards', children: [
+        card('meeting', t('겹치는 회의 1건', '1 meeting overlaps'), t('12월 22일 14:00 주간 회의 · 신청하면 불참 알림을 함께 보내요.', 'Weekly sync, Dec 22 14:00 · a decline is sent with the request.')),
+        card('expense', t('출장 경비 한도 50만 원', 'travel allowance $500'), t('예상 38만 원이라 한도 안이에요. 다녀온 뒤 정산이 자동으로 열려요.', 'The $380 estimate is within it. A claim opens automatically when you are back.')),
+        card('approval', t('결재선: 팀장 → 재무', 'route: team lead → finance'), t('보통 이틀 안에 승인돼요.', 'Usually approved within two days.')),
+        ...(state.leave === 'submitted' ? [card('leave', t('출장 다음 날부터 휴가', 'time off starts the day after'), t('12월 24일부터 휴가라서 복귀 없이 이어져요. 인수인계를 출장 전에 해 두세요.', 'You are out from Dec 24, so there is no day back in between. Hand over before the trip.'))] : []),
+      ] },
+      { type: 'Actions', props: { items: state.trip === 'submitted' ? [HOME()] : [t('출장 신청 올리기', 'Submit the travel request'), HOME()] } },
+    ],
+    used: ['meeting', 'expense', 'approval', ...(state.leave === 'submitted' ? ['leave'] : [])],
+  }),
+};
+const SPECIAL_WORDS = { trip: /출장|business trip|\btrip\b|travel to|fly to/i, today: /오늘.*뭐부터|급한|우선|오늘 할 일|what.*(first|today)|urgent|priorit/i };
+// A job that is already finished in this visit does not open again.
+const finished = (id) => (id === 'leave' && state.leave === 'submitted') || (id === 'expense' && state.expense === 'submitted') || (id === 'report' && state.report === 'submitted');
+
+// Sentences this visitor might say now, most useful first. The page offers them next to the ask box.
+export function sentences() {
+  const c = context;
+  const SAY = {
+    today: t('오늘 뭐부터 하면 돼?', 'What should I do first today?'), meeting: t('오후 회의 준비해야 해', 'I need to prepare for the afternoon meeting'),
+    leave: t('크리스마스에 휴가 쓰고 싶어', 'I want Christmas off'), trip: t('다음 주에 부산 출장 가야 해', 'I have to travel to Busan next week'),
+    expense: t('이번 달 경비 정산해야 해', 'I need to file this month’s expenses'), report: t('주간 보고 써야 해', 'I have to write the weekly report'),
+    approval: c.persona === 'lead' ? t('결재할 문서 있어?', 'Anything waiting for my approval?') : t('내가 올린 결재 어떻게 됐어?', 'What happened to my approval requests?'),
+    onboarding: t('처음 왔는데 뭐부터 해야 해?', 'I am new here. Where do I start?'),
+  };
+  const order = c.persona === 'newcomer' ? ['onboarding', 'today', 'meeting', 'leave']
+    : [...(c.time === 'monthend' ? ['expense'] : []), 'today', ...(c.persona === 'lead' ? ['approval', 'meeting'] : ['meeting', 'report']), 'leave', 'trip', ...(c.time === 'monthend' ? [] : ['expense']), ...(c.persona === 'lead' ? ['report'] : ['approval'])];
+  return order.filter((id) => !finished(id) && !(id === 'trip' && state.trip === 'submitted')).map((id) => SAY[id]);
+}
 
 // What the buttons on a task screen do. Returns the task to stay on, or null to go home.
 function act(said) {
@@ -207,6 +325,21 @@ function act(said) {
     state.notice = t('휴가 신청을 올렸어요. 겹치는 회의에는 불참 알림을 보냈고, 진행 상황은 결재에서 볼 수 있어요.', 'The time-off request is submitted. The overlapping meeting got a decline, and progress shows under Approvals.');
     return null;
   }
+  if (/정산 올리기|submit the claim/i.test(said)) {
+    state.expense = 'submitted';
+    state.notice = t('이번 달 정산을 올렸어요. 점심 회의 건은 참석자 확인서를 붙였어요.', 'This month’s claim is submitted. The lunch went in with an attendee confirmation.');
+    return null;
+  }
+  if (/보고 제출하기|submit the report/i.test(said)) {
+    state.report = 'submitted';
+    state.notice = t('주간 보고를 제출했어요. 오늘 회의 참석자에게도 공유했어요.', 'The weekly report is submitted and shared with today’s meeting attendees.');
+    return null;
+  }
+  if (/출장 신청 올리기|submit the travel request/i.test(said)) {
+    state.trip = 'submitted';
+    state.notice = t('출장 신청을 올렸어요. 겹치는 회의에는 불참 알림을 보냈고, 진행 상황은 결재에서 볼 수 있어요.', 'The travel request is submitted. The overlapping meeting got a decline, and progress shows under Approvals.');
+    return null;
+  }
   if (/안건을 참석자에게 보내기|send the agenda/i.test(said)) {
     state.agendaSent = true;
     state.notice = t('참석자 6명에게 안건을 보냈어요.', 'The agenda went to the 6 attendees.');
@@ -219,12 +352,25 @@ const compose = (said) => composeWith(said, said ? act(said) : (state.notice = '
 function composeWith(said, acted) {
   const c = context;
   const intent = acted !== undefined ? acted
-    : said ? Object.keys(WIDGETS).find((id) => WIDGETS[id].words.test(said) || said === WIDGETS[id].label()) : null;
-  const order = rank(c, intent);
+    : said ? (Object.keys(SPECIAL_WORDS).find((id) => SPECIAL_WORDS[id].test(said)) || Object.keys(WIDGETS).find((id) => WIDGETS[id].words.test(said) || said === WIDGETS[id].label())) : null;
+  const order = rank(c, SPECIAL[intent] ? null : intent);
   const ask = { type: 'Input', role: 'ask', props: { placeholder: t('예: 오후 회의 준비해야 해 · 크리스마스에 휴가 쓰고 싶어', 'e.g. I need to prepare for the afternoon meeting · I want Christmas off') } };
   const note = state.notice ? [{ type: 'Notice', props: { text: state.notice } }] : [];
 
-  if (intent && TASKS[intent] && !(intent === 'leave' && state.leave === 'submitted')) {
+  if (SPECIAL[intent]) {
+    const job = SPECIAL[intent](c);
+    const others = order.filter((w) => !job.used.includes(w.id));
+    return { id: `${c.persona}-${intent}-${state.trip}-${state.leave}`, transition: 'swap', blocks: [
+      ...note,
+      { type: 'Title', role: 'title', props: { title: job.title, subtitle: job.subtitle } },
+      { type: 'Answer', props: { text: job.why } },
+      ...job.blocks,
+      { type: 'Tiles', children: others.map((w) => ({ type: 'Tile', role: `w-${w.id}`, props: { label: WIDGETS[w.id].label(), summary: WIDGETS[w.id].summary(c), badge: WIDGETS[w.id].badge(c), size: 's', say: WIDGETS[w.id].label() } })) },
+      ask,
+    ] };
+  }
+
+  if (intent && TASKS[intent] && !finished(intent) && !(intent === 'onboarding' && c.persona !== 'newcomer')) {
     const d = WIDGETS[intent], task = TASKS[intent](c);
     const others = order.filter((w) => w.id !== intent && !task.used.includes(w.id));
     return { id: `${c.persona}-task-${intent}-${pending()}-${state.agendaSent}`, transition: 'swap', blocks: [

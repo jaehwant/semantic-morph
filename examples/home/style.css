@@ -1,0 +1,9 @@
+.hm-ask { max-width: 720px; }
+.hm-ask input { padding: 10px 0; font-size: 15px; }
+.hm-say { display: flex; align-items: baseline; gap: 12px; padding: 12px 22px 0; max-width: 1060px; }
+.hm-say > span { flex: none; font-size: 12px; color: var(--ink-3); }
+.hm-say > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.hm-stage { max-width: 1060px; min-height: 0; }
+.app-foot a { color: var(--accent); }
+/* While an answer is arriving the steps follow each other quickly, so each morph is shorter. */
+html.is-streaming::view-transition-group(*.sm), html.is-streaming::view-transition-group(*.sm-stage) { animation-duration: .32s; }

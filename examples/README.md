@@ -14,6 +14,28 @@ Two things work in every sample:
   role from the AI's output and link the screens by inference only. The box below lists what was linked
   in the last transition and why.
 
+## Start here: the work home, full screen (`home`)
+
+The screen is composed from what the visitor says and the state they are in. Type a sentence in the top bar, or press one under "Try saying":
+
+| Say | What is composed |
+|---|---|
+| What should I do first today? | The few menus that have something due today, as cards, picked for this visitor and this day |
+| I need to prepare for the afternoon meeting | A checklist, with the weekly report and the team status brought in as cards |
+| I want Christmas off | A filled-in request, with the meeting it overlaps, who else is out, and the approval route |
+| I have to travel to Busan next week | No menu covers travel: a request gathered from Meetings, Expenses and Approvals (and Time off, once you have asked for it) |
+| I need to file this month's expenses | The allowance used, what is left to submit, and the meeting record that replaces a missing receipt |
+
+While the answer arrives, the blocks that have come in are drawn on top, a placeholder stands for the rest, and what is left of the previous
+screen stays dimmed underneath: a tile waits where it is and morphs into its card when that card arrives. The code is `examples/shared/stream.js`.
+
+The buttons on the left change the state: who is connecting, what they left unfinished, and when. The home is recomposed, the same sentence
+leads to a different screen, and other sentences are offered. What you submit changes later screens too.
+
+The composer and the arrival speed are a rule-based stand-in for a model. `workspace` is the same home in the lab layout, where a real model can compose it.
+
+![A typed sentence is answered with a screen drawn block by block](../docs/images/home.gif)
+
 ## Screens written by a model (`replay`)
 
 Every other sample answers from rules. This one replays what a real model wrote: six conversations of eight turns each,

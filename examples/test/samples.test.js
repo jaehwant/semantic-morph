@@ -182,6 +182,72 @@ describe('workspace: the same menus are rearranged for each visitor and intent',
       assert.equal(find(b, ['Focus', 'Approvals']).block.props.badge, '2');
     });
   }
+  describe('sentences: what is said, and the state it is said in, decide the screen', async () => {
+    const { sentences } = await import('../workspace/agent.js');
+    const { partialScreen, leaves } = await import('../shared/stream.js');
+    const start = (c = {}, l = 'en') => { setLang(l); setContext({ persona: 'member', last: 'none', time: 'morning', ...c }); };
+    const screen = async (said) => respond(said, { delay: 0 });
+    const types = (spec) => leaves(spec.blocks).map((b) => b.type);
+
+    for (const l of ['en', 'ko']) for (const persona of ['member', 'lead', 'newcomer']) for (const time of ['morning', 'monthend']) {
+      test(`every suggested sentence is understood and gets its own screen [${l} · ${persona} · ${time}]`, async () => {
+        start({ persona, time }, l);
+        const said = sentences(), ids = new Set();
+        assert.ok(said.length >= 4, 'at least four sentences are offered');
+        for (const s of said) {
+          start({ persona, time }, l);
+          const spec = await screen(s);
+          assert.ok(!types(spec).includes('Bubble'), `"${s}" fell through to the fallback`);
+          ids.add(spec.id);
+        }
+        assert.equal(ids.size, said.length, 'no two sentences give the same screen');
+      });
+    }
+    test('the same sentence gives a different screen to a different visitor', async () => {
+      start({ persona: 'member' });
+      const a = await screen('What should I do first today?');
+      start({ persona: 'lead', time: 'monthend' });
+      const b = await screen('What should I do first today?');
+      const cards = (spec) => leaves(spec.blocks).filter((x) => x.type === 'Card').map((x) => x.role);
+      assert.deepEqual(cards(a), ['w-meeting', 'w-report', 'w-approval']);
+      assert.deepEqual(cards(b), ['w-expense', 'w-approval', 'w-team', 'w-report']);
+    });
+    test('what was done earlier in the visit changes later screens and the sentences offered', async () => {
+      start();
+      await screen('I want Christmas off');
+      await screen('Submit this request');
+      const trip = await screen('I have to travel to Busan next week');
+      assert.ok(leaves(trip.blocks).some((b) => b.role === 'w-leave' && /day after/.test(b.props.title)), 'the trip screen knows about the time off');
+      assert.ok(!sentences().includes('I want Christmas off'));
+      await screen('I need to file this month’s expenses');
+      const home = await screen('Submit the claim');
+      assert.match(leaves(home.blocks).find((b) => b.role === 'w-expense').props.summary, /claim is in/);
+      assert.ok(!sentences().some((x) => /expenses/.test(x)));
+    });
+    for (const roles of [true, false]) {
+      test(`a streamed answer: a menu stays on screen until the block that replaces it arrives [${roles ? 'roles' : 'no roles'}]`, async () => {
+        start();
+        const prev = await respond('', { delay: 0, roles }), next = await respond('I need to prepare for the afternoon meeting', { delay: 0, roles });
+        const options = { catalog: ws.catalog, typePairs: ws.typePairs, stale: 'Stale' };
+        const total = leaves(next.blocks).length;
+        const label = (b) => b.props?.label || (b.props?.title || '').split(' · ')[0];
+        for (let n = 0; n <= total; n++) {
+          const step = partialScreen(prev, next, n, options);
+          const stale = step.blocks.find((b) => b.type === 'Stale');
+          const old = stale ? leaves(stale.children) : [], fresh = leaves(step.blocks.filter((b) => b.type !== 'Stale'));
+          const menus = [...old, ...fresh].filter((b) => ['Tile', 'Focus', 'Card'].includes(b.type)).map(label);
+          assert.equal(new Set(menus).size, menus.length, `step ${n}: a menu is on screen twice (${menus})`);
+          for (const m of ['Meetings', 'Weekly report', 'Team status', 'Time off']) assert.ok(menus.includes(m), `step ${n}: ${m} left the screen`);
+          const pairs = match(describeBlocks(step.blocks, ws.catalog), describeBlocks(next.blocks, ws.catalog));
+          assert.ok(pairs.some((p) => label(p.prev.block) === 'Weekly report' && p.next.type === 'Card'), `step ${n}: Weekly report does not reach its card`);
+        }
+        const first = partialScreen(prev, next, 1, options);
+        assert.equal(first.blocks[0].type, 'Focus');
+        assert.ok(!leaves(first.blocks.find((b) => b.type === 'Stale').children).some((b) => label(b) === 'Meetings'), 'the Meetings tile was taken over by the arrived panel');
+      });
+    }
+  });
+
   describe('with a model as the composer', async () => {
     const { modelAgent, facts, resetState } = await import('../workspace/agent.js');
     const model = await import('../workspace/model.js');

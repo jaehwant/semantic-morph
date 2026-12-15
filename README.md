@@ -8,9 +8,9 @@
 **When an AI recomposes the screen, the things that are still the same should move, not vanish.**
 semantic-morph is a small matching layer that finds which elements of two AI-generated screens are the same thing, and morphs them with the browser's View Transitions API.
 
-![A project workspace: twenty-four tasks move together from a board to a timeline, a table and a by-person view](docs/images/project.gif)
+![A work home: a typed sentence is answered with a screen drawn block by block, and the menus of the previous screen move into it](docs/images/home.gif)
 
-<sub>The [project workspace sample](https://jaehwant.github.io/semantic-morph/examples/project/), recorded in Chrome with the morph slowed to 1.2 s. Every task is the same element in each view; nothing is re-read from the top.</sub>
+<sub>The [work home sample](https://jaehwant.github.io/semantic-morph/examples/home/), recorded in Chrome at normal speed. Each sentence gets a screen composed for it and for the visitor's state; the screen is drawn while the answer arrives, and a menu stays where it is until the block that replaces it comes in. The composer is a rule-based stand-in for a model, and so is the arrival speed.</sub>
 
 ![A work home screen recomposes itself for a different visitor; the same menus move to their new places](docs/images/hero.svg)
 
@@ -36,11 +36,7 @@ Screens a real model wrote, replayed as recorded: each answer is drawn block by 
 <sub>The content is the model's recorded output. The arrival speed is assumed (three times about 70 tokens a second in this recording), not measured.</sub>
 
 
-A work home that turns into a screen for the job you name. Say what you need to do and the menus that job needs come along as cards: the weekly report becomes meeting material, the meeting calendar becomes a conflict check on a time-off request. The tiles on the home morph into those cards, and what you do there shows on the home afterwards.
-
-![The work home morphs into a meeting preparation screen, then a time-off request, and back to a home that shows the submitted request](docs/images/workspace.gif)
-
-<sub>A recording of the sample in Chrome (rule-based stand-in for the model, morph slowed to 1.5 s so it can be followed). [Try it live](https://jaehwant.github.io/semantic-morph/examples/workspace/).</sub>
+The work home at the top of this page turns into a screen for the job you name. Say what you need to do and the menus that job needs come along as cards: the weekly report becomes meeting material, the meeting calendar becomes a conflict check on a time-off request. A sentence that fits no single menu ("I have to travel to Busan next week") gets a screen gathered from several. What you do there shows on the home afterwards and changes the screens that follow. [Try it live](https://jaehwant.github.io/semantic-morph/examples/home/).
 
 | "I need to prepare for the afternoon meeting" | "I want Christmas off" |
 |---|---|
@@ -51,6 +47,12 @@ The home itself is not a fixed layout either: its order and sizes follow the vis
 | Team member, weekday morning | Team lead, unfinished time-off request, month end |
 |---|---|
 | ![Work home for a team member](docs/images/workspace-member.jpg) | ![Work home for a team lead](docs/images/workspace-lead.jpg) |
+
+The same matching carries a whole workspace from one view to another: twenty-four tasks move together between a board, a timeline, a table and a by-person view.
+
+![A project workspace: twenty-four tasks move together from a board to a timeline, a table and a by-person view](docs/images/project.gif)
+
+<sub>The [project workspace sample](https://jaehwant.github.io/semantic-morph/examples/project/), with the morph slowed to 1.2 s.</sub>
 
 | Assistant panel inside an existing page | Analytics assistant |
 |---|---|
@@ -240,6 +242,7 @@ The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it call
 
 | Sample | What it shows |
 |---|---|
+| [`examples/home`](examples/home) | **Start here.** A full-screen work home. Type a sentence, or pick one of the suggested ones, and the screen for it is drawn block by block while the answer arrives; the menus of the previous screen stay until the block that replaces them comes in. The state on the left (who is connecting, what they left unfinished, when) changes the home, the screens and the sentences offered. Rule-based stand-in for a model. |
 | [`examples/replay`](examples/replay) | Six conversations written by a real model (the evaluation recordings), replayed screen by screen. Each answer is drawn as it would stream in: a skeleton first, then one block after another, with the elements of the previous screen carried over. Recordings with and without the role guide can be compared. The arrival speed is assumed, not measured. |
 | [`examples/project`](examples/project) | A full-screen project workspace. Twenty-four tasks move together between a board, a timeline, a table and a by-person view; filters keep the surviving tasks in motion; a pressed task becomes the heading of its page. A switch turns the morph off for comparison. |
 | [`examples/analytics`](examples/analytics) | A full-screen analytics workspace. "Why did revenue drop?" turns the overview into an investigation: the metric becomes the heading, the other metrics a strip of chips, and rows from three panels come out as findings. |

@@ -17,6 +17,7 @@ First version prepared for npm. Pre-1.0: the API may change.
 - Core: `matchElements`, `describeBlocks`, `skeletonSpec`, `createRuntime`, default catalog, transition CSS
 - Matching defaults chosen on the evaluation set: `minText: 0.6`, `anchorPromote: true`, `slot` catalog entries
 - React adapter
+- Work home as a full-screen sample (`examples/home`), now the main demo: typed sentences each get their own screen, drawn block by block while the answer arrives, with the previous screen's elements kept until they are replaced
 - Replay sample: conversations written by a real model, drawn block by block as a streamed answer would arrive
 - Full-screen samples: project workspace (board, timeline, table, by person) and analytics workspace (overview, investigation, drill-down), with a switch that turns the morph off
 - Samples: adaptive work home, assistant panel, shopping assistant, analytics assistant, customer support, React

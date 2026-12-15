@@ -5,7 +5,7 @@ import { score, roleStats, pressables, predict } from '../score.js';
 import { WEIGHTS } from '../../packages/core/src/index.js';
 import { respond } from '../../examples/vanilla/agent.js';
 
-const screen = (t) => respond(t, null, { delay: 0 });
+const screen = (t) => respond(t, null, { delay: 0, lang: 'ko' }); // the Korean screens, whatever language the samples default to
 
 test('finds pressable items and their element indexes', async () => {
   const home = await screen('홈');

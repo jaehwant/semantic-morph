@@ -6,6 +6,8 @@
 
 Repository and samples:
 
+- The customer-support and React samples are in English by default and in Korean with `?lang=ko`, like the others; what is typed is understood in both
+- `SECURITY.md`: how to report a vulnerability privately
 - README: a Contributing section, the exact commands that reproduce the evaluation table, corrected counts and wording left from before the npm release
 - Samples: on narrow screens the option bar wraps instead of overflowing and its checkboxes keep their labels; page titles follow the language; pages have an icon
 - Landing pages and the root page carry a description and a preview image for shared links

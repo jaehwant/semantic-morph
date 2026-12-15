@@ -1,5 +1,8 @@
 import { createRuntime, skeletonSpec, defaultSkeleton } from '../../packages/core/src/index.js';
-import { respond as mockRespond } from './agent.js';
+import { respond as mockRespond, says } from './agent.js';
+import { t, applyLang } from '../shared/i18n.js';
+
+applyLang();
 
 // With ?agent=llm, real Claude builds the screens through the local server (examples/llm/server.js).
 const useLLM = new URLSearchParams(location.search).get('agent') === 'llm';
@@ -32,10 +35,10 @@ let index = 0;
 const withoutRoles = (blocks) => blocks.map(({ role, ...b }) => (b.children ? { ...b, children: withoutRoles(b.children) } : b));
 const prepare = (spec) => (stripRoles.checked ? { ...spec, blocks: withoutRoles(spec.blocks) } : spec);
 
-const HOW = { explicit: '명시', inferred: '추론' };
+const HOW = { explicit: t('명시', 'role'), inferred: t('추론', 'inferred') };
 
 const rt = createRuntime(stage, {
-  labels: { send: '보내기', input: '입력' },
+  labels: { send: t('보내기', 'Send'), input: t('입력', 'Message') },
   onSay: say,
   onRender: (spec, r) => {
     current = spec.id === 'pending' ? current : spec;
@@ -43,7 +46,10 @@ const rt = createRuntime(stage, {
     code.textContent = JSON.stringify(spec, null, 2);
     report.replaceChildren(
       Object.assign(document.createElement('p'), {
-        textContent: `연속성 ${Math.round(r.continuity * 100)}% · 연결 ${r.pairs.length}개 (명시 ${r.pairs.filter((p) => p.how === 'explicit').length}, 추론 ${r.pairs.filter((p) => p.how === 'inferred').length})`,
+        textContent: t(
+          `연속성 ${Math.round(r.continuity * 100)}% · 연결 ${r.pairs.length}개 (명시 ${r.pairs.filter((p) => p.how === 'explicit').length}, 추론 ${r.pairs.filter((p) => p.how === 'inferred').length})`,
+          `Continuity ${Math.round(r.continuity * 100)}% · ${r.pairs.length} links (${r.pairs.filter((p) => p.how === 'explicit').length} by role, ${r.pairs.filter((p) => p.how === 'inferred').length} inferred)`,
+        ),
       }),
       ...r.pairs.map((p) => Object.assign(document.createElement('div'), {
         className: `pair ${p.how}`,
@@ -67,7 +73,7 @@ function fetchSpec(text, via = 'click') {
   return entry;
 }
 
-const VIA = { hover: '마우스 올림', touch: '터치 시작', auto: '보이는 후보 자동' };
+const VIA = { hover: t('마우스 올림', 'hover'), touch: t('터치 시작', 'touch down'), auto: t('보이는 후보 자동', 'visible candidate') };
 
 function prefetch(e) {
   if (!prefetchOn.checked || busy) return;
@@ -113,7 +119,7 @@ function scheduleAutoPrefetch() {
 autoPrefetch.addEventListener('change', scheduleAutoPrefetch);
 
 // ── Optimistic transition: before the AI answers, show the next screen's skeleton from what is already known ──
-const SKELETON_OPTIONS = { ...defaultSkeleton, tail: [{ type: 'Input', role: 'primaryInput', props: { placeholder: 'AI가 화면을 구성하는 중…' } }] };
+const SKELETON_OPTIONS = { ...defaultSkeleton, tail: [{ type: 'Input', role: 'primaryInput', props: { placeholder: t('AI가 화면을 구성하는 중…', 'The AI is composing the screen…') } }] };
 const skeletonFor = (text, source) => skeletonSpec(text, rt.blockOf(source), SKELETON_OPTIONS);
 
 async function say(text, source) {
@@ -133,12 +139,12 @@ async function say(text, source) {
     const full = performance.now() - t0;
     history.pushState({ spec, i: ++index }, '');
     rt.show(prepare(spec), first == null ? { source } : {}); // do not block input until the animation ends
-    timing.textContent = `첫 반응 ${Math.round(first ?? full)}ms · 완성 ${Math.round(full)}ms`
-      + (entry.via !== 'click' ? ` (프리페치${ready ? ' 적중' : ' 진행 중이던 요청 사용'}: ${VIA[entry.via]})` : '');
+    timing.textContent = t(`첫 반응 ${Math.round(first ?? full)}ms · 완성 ${Math.round(full)}ms`, `First response ${Math.round(first ?? full)}ms · complete ${Math.round(full)}ms`)
+      + (entry.via !== 'click' ? t(` (프리페치${ready ? ' 적중' : ' 진행 중이던 요청 사용'}: ${VIA[entry.via]})`, ` (prefetch ${ready ? 'hit' : 'request already under way'}: ${VIA[entry.via]})`) : '');
   } catch (error) {
     // If the AI call fails, go back from the skeleton screen to the original one.
     if (first != null && current) rt.show(prepare(current), { intent: 'back' });
-    timing.textContent = `실패: ${error.message}`;
+    timing.textContent = t(`실패: ${error.message}`, `Failed: ${error.message}`);
   } finally {
     busy = false;
     document.body.classList.remove('thinking');
@@ -157,7 +163,7 @@ toggle.addEventListener('click', () => {
   const open = panel.hidden;
   panel.hidden = !open;
   toggle.setAttribute('aria-pressed', String(open));
-  toggle.textContent = open ? 'DSL 닫기' : 'DSL 보기';
+  toggle.textContent = open ? t('DSL 닫기', 'Hide DSL') : t('DSL 보기', 'Show DSL');
 });
 
 const showDelay = () => { delayLabel.textContent = `${delayInput.value}ms`; };
@@ -170,11 +176,11 @@ if (useLLM) {
   prefetchOn.checked = false;
   autoPrefetch.checked = false;
   delayInput.disabled = true;
-  delayLabel.textContent = '실제 AI';
-  timing.textContent = '실제 Claude 연결됨 · 화면마다 API 요금이 듭니다';
+  delayLabel.textContent = t('실제 AI', 'real AI');
+  timing.textContent = t('실제 Claude 연결됨 · 화면마다 API 요금이 듭니다', 'Connected to a real Claude model · every screen costs an API call');
 }
 
-respond('홈', null).then((spec) => {
+respond(says().home, null).then((spec) => {
   history.replaceState({ spec, i: 0 }, '');
   rt.show(prepare(spec), { intent: 'swap' });
-}).catch((error) => { timing.textContent = `첫 화면 실패: ${error.message}`; });
+}).catch((error) => { timing.textContent = t(`첫 화면 실패: ${error.message}`, `First screen failed: ${error.message}`); });

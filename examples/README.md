@@ -126,7 +126,7 @@ What to try: **Last 30 days** (the tiles keep their place while their numbers ch
 One product is a card, a detail heading and a cart line. What to try: **Under $100** → press a card →
 **Compare …** → **Add … to cart**.
 
-## 5. Customer support (`vanilla`, in Korean) and React (`react`)
+## 5. Customer support (`vanilla`) and React (`react`)
 
 A demo with the default catalog, prefetching and a panel that shows every matching score,
 and the same matching with React components.

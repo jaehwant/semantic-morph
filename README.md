@@ -265,8 +265,8 @@ node eval/run.js --variant noroles --labels eval/data/labels.ai.noroles.json    
 | [`examples/shop`](examples/shop) | A shopping assistant. One product is a card, a detail heading and a cart line, and morphs between the three. Cards that survive a filter move to their new place. |
 | [`examples/dashboard`](examples/dashboard) | An analytics assistant. Metric tiles keep their identity when the date range changes their values, and open into a chart whose area stays put. |
 | [`examples/quickstart`](examples/quickstart) | One HTML file to copy: three orders, one opens into its detail and back. No build step, no model. |
-| [`examples/vanilla`](examples/vanilla) | Customer support with the default catalog (in Korean). Optimistic transition, prefetch, and a panel that shows every matching score. |
-| [`examples/react`](examples/react) | The same matching with React components (the customer-support demo, in Korean). |
+| [`examples/vanilla`](examples/vanilla) | Customer support with the default catalog. Optimistic transition, prefetch, and a panel that shows every matching score. |
+| [`examples/react`](examples/react) | The same matching with React components (the customer-support demo). |
 | [`examples/llm`](examples/llm) | A small server that asks a real LLM for the screen description (`npm run dev:llm`, needs an API key in your environment). |
 
 Most samples are three files: `catalog.js` (the components the AI may use), `agent.js` (what the AI answers) and `main.js` (one call to `boot()` from [`examples/shared`](examples/shared)). The full-screen samples (`home`, `project`, `analytics`, `replay`) have their own page and styles. See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.

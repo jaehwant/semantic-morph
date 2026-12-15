@@ -3,6 +3,7 @@
 // The representative text used for matching comes from the core default catalog as is.
 import { createElement as h, useEffect, useRef, useState } from 'react';
 import { defaultCatalog } from 'semantic-morph';
+import { t } from '../shared/i18n.js';
 
 function Hero({ props, morph }) {
   return h('header', { className: 'hero', ...morph }, h('h1', null, props.title), props.subtitle && h('p', null, props.subtitle));
@@ -18,7 +19,7 @@ function Input({ props, say, morph }) {
       const v = input.current.value.trim();
       if (v) say?.(v, e.currentTarget);
     },
-  }, h('input', { ref: input, type: 'text', placeholder: props.placeholder || '', 'aria-label': props.placeholder || '입력' }), h('button', { type: 'submit' }, props.button || '보내기'));
+  }, h('input', { ref: input, type: 'text', placeholder: props.placeholder || '', 'aria-label': props.placeholder || t('입력', 'Message') }), h('button', { type: 'submit' }, props.button || t('보내기', 'Send')));
 }
 
 function Card({ props, say, morph }) {

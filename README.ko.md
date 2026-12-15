@@ -93,7 +93,7 @@ npm test
 
 ## 사용법
 
-패키지는 아직 배포하지 않았습니다. 이 저장소 안에서는 워크스페이스 `semantic-morph`(`packages/core`)와 `semantic-morph-react`(`packages/react`)로 불러옵니다.
+npm에서 `npm install semantic-morph`로 설치합니다(React는 `semantic-morph-react` 추가). 이 저장소 안에서는 같은 이름이 워크스페이스 `packages/core`와 `packages/react`로 연결됩니다.
 
 ### 코어: 매칭만 쓰기
 

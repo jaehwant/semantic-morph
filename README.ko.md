@@ -62,7 +62,7 @@ semantic-morph는 AI가 만든 두 화면에서 같은 요소를 찾아 브라�
 
 설치 없이 [라이브 데모](https://jaehwant.github.io/semantic-morph/ko/)에서 바로 볼 수 있고, `npm run dev`로 직접 실행할 수도 있습니다. 무엇을 눌러 볼지는 [examples/README.md](examples/README.md)(영어)에 있습니다.
 
-> **상태: 0.1.0, 1.0 이전.** npm에 [`semantic-morph`](https://www.npmjs.com/package/semantic-morph)와 [`semantic-morph-react`](https://www.npmjs.com/package/semantic-morph-react)로 올라가 있습니다. 1.0 전까지 API는 바뀔 수 있습니다.
+> **상태: 1.0 이전.** npm에 [`semantic-morph`](https://www.npmjs.com/package/semantic-morph)와 [`semantic-morph-react`](https://www.npmjs.com/package/semantic-morph-react)로 올라가 있습니다. 1.0 전까지 API는 바뀔 수 있습니다.
 
 ```bash
 npm install semantic-morph            # 코어
@@ -74,6 +74,7 @@ npm install semantic-morph-react      # 선택: React 어댑터
 - **연속된 두 화면의 요소를 매칭합니다.** `matchElements`는 이전 화면과 새 화면의 요소를 받아 어떤 것끼리 같은지 돌려줍니다.
 - **role이 있어도, 없어도 동작합니다.** 모델이 두 화면에 같은 `role`을 붙였으면 그 요소를 연결합니다. 나머지는 컴포넌트 종류, 텍스트, 순서, 사용자가 방금 누른 요소로 추론합니다.
 - **매칭된 쌍을 모핑합니다.** 작은 DOM 런타임과 React 어댑터가 쌍마다 같은 `view-transition-name`을 붙이고, 위치와 크기 이동은 브라우저가 처리합니다. 짝이 없는 요소는 CSS로 정의한 전환 의도(`drill`, `back`, `expand`, `swap`)를 따릅니다.
+- **키보드 포커스를 유지합니다.** 화면이 바뀌면 DOM이 교체됩니다. 스테이지 안에 있던 포커스는 페이지 맨 위로 돌아가지 않고, 짝이 된 요소로 따라가거나 스테이지로 옮겨집니다.
 - **대기 시간을 채웁니다.** `skeletonSpec`이 이미 아는 정보로 자리 표시 화면을 만들어, 모델이 응답하기 전에 화면이 먼저 움직입니다.
 - **작습니다.** 코어는 의존성과 빌드 단계가 없는 순수 ESM입니다. 매칭 함수는 DOM이 없어도 동작합니다.
 
@@ -128,7 +129,7 @@ let current = null;
 rt.blockOf(element); // 그려진 요소 → 그 요소를 만든 블록
 ```
 
-`createRuntime`은 따로 넘기지 않으면 `defaultCatalog`와 `defaultTypePairs`를 씁니다. `show(spec, { intent, source })`는 화면을 그리고 매칭된 요소를 모핑합니다. `intent`를 주면 `spec.transition` 대신 그 값을 씁니다.
+`createRuntime`은 따로 넘기지 않으면 `defaultCatalog`와 `defaultTypePairs`를 씁니다. `show(spec, { intent, source })`는 화면을 그리고 매칭된 요소를 모핑합니다. `intent`를 주면 `spec.transition` 대신 그 값을 씁니다. 화면이 바뀔 때 키보드 포커스가 스테이지 안에 있으면, 포커스가 있던 요소가 바뀐 요소로(짝이 없으면 스테이지로) 옮겨집니다. `keepFocus: false`로 끌 수 있습니다.
 
 ### 모델에 형식 알려 주기
 
@@ -293,7 +294,7 @@ node eval/run.js --variant noroles --labels eval/data/labels.ai.noroles.json    
 - **평가는 예비 단계입니다.** 위 주의 사항을 참고하세요. 모델 1종, 시나리오 6개, 화면 96쌍이 대상입니다. 다른 모델, 다른 카탈로그, 더 큰 화면에서의 결과는 모릅니다.
 - **텍스트 유사도는 글자 기반입니다.** 뜻은 같고 표현이 다른 텍스트는 놓칩니다.
 - **실제 모델의 대기 시간을 측정하지 않았고**, 전환이 어떻게 느껴지는지에 대한 사용자 연구도 없습니다.
-- **브라우저 테스트가 모든 것을 다루지는 않습니다.** `npm run test:browser`가 런타임과 샘플 7개를 Chromium, Firefox, WebKit에서 실행합니다(쌍 모핑, 겹치는 호출, 렌더링 오류, 움직임 줄이기, View Transitions API 미지원). 포커스 처리와 스크린 리더는 테스트하지 않았고, 모핑이 어떻게 보이는지는 눈으로만 확인했습니다.
+- **브라우저 테스트가 모든 것을 다루지는 않습니다.** `npm run test:browser`가 런타임과 샘플 7개를 Chromium, Firefox, WebKit에서 실행합니다(쌍 모핑, 겹치는 호출, 렌더링 오류, 움직임 줄이기, View Transitions API 미지원). 화면이 바뀐 뒤 키보드 포커스가 어디에 놓이는지는 테스트하지만, 그때 스크린 리더가 무엇을 읽는지는 테스트하지 않았고, 모핑이 어떻게 보이는지는 눈으로만 확인했습니다.
 - **업무 홈의 실제 모델 연결(`?agent=llm`)은 실제 호출로 확인하지 않았습니다.** 모델 응답을 검사하는 로직과 호출 실패 시 대체 동작만 테스트했습니다.
 - **React 어댑터:** 뷰 전환을 직접 시작합니다. React의 `<ViewTransition>` 컴포넌트나 라우터의 뷰 전환(예: Next.js)과 함께 쓰는 경우는 테스트하지 않았습니다. Next.js 예제는 아직 없습니다.
 - **TypeScript 타입**은 손으로 작성했습니다. `npm run typecheck`가 문서의 사용 예로 컴파일해 확인합니다. 소스에서 생성한 것이 아니라서 소스와 어긋날 수 있습니다.
@@ -307,7 +308,7 @@ node eval/run.js --variant noroles --labels eval/data/labels.ai.noroles.json    
 - 다른 모델, 다른 카탈로그로 만든 화면 쌍
 - 뜻을 이해하는 텍스트 유사도 함수 (선택 옵션으로)
 - Next.js 예제, React `<ViewTransition>`과 함께 쓰는 경우 확인
-- 모핑 중 포커스 처리와 스크린 리더 동작
+- 화면이 바뀔 때의 스크린 리더 동작
 
 준비 방법, 원칙, 샘플 추가 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영어)에 있습니다. 질문과 제안은 [이슈](https://github.com/jaehwant/semantic-morph/issues)로 남겨 주세요.
 

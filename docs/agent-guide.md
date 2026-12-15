@@ -1,7 +1,7 @@
 # semantic-morph: guide for AI agents and the people who direct them
 
 Read this when you are asked to add semantic-morph to an app, or to decide whether it fits.
-Everything here is checked against version 0.1.0. Types with doc comments: `packages/core/src/index.d.ts`, `packages/core/src/prompt.d.ts`, `packages/react/src/index.d.ts`.
+Everything here is checked against version 0.1.1. Types with doc comments: `packages/core/src/index.d.ts`, `packages/core/src/prompt.d.ts`, `packages/react/src/index.d.ts`.
 
 ## What it is, in three sentences
 
@@ -122,7 +122,7 @@ const catalog = {
 | React: `morph` not spread on the component's root element | That element is never linked | `<div {...morph}>` on the root |
 | `transitions.css` not loaded | Elements still morph, with the browser's default timing and no intent animation | Import the CSS |
 | Calling `show()` without `source` after a press | The pressed element loses its matching bonus | Pass the element from `onSay` |
-| Expecting typed text or scroll position to survive | The new screen is rendered from scratch | Keep such state outside the stage |
+| Expecting typed text or scroll position to survive | The new screen is rendered from scratch (keyboard focus does follow its element to the new screen) | Keep such state outside the stage |
 | Treating `continuity` as quality | Wrong pairs raise it too | Use it as a reference figure only |
 
 ## Limits to tell the user about

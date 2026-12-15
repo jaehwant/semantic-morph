@@ -38,6 +38,26 @@ export function nameStage(stage) {
   return () => { stage.style.viewTransitionName = ''; stage.style.viewTransitionClass = ''; };
 }
 
+// Focus. A screen change replaces the DOM, so the element that held focus is gone and the browser drops focus to <body>:
+// a keyboard or screen-reader user is sent back to the top of the page. These two helpers keep focus in the stage.
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+// Before the change: the on-screen element that holds focus, the stage itself when focus is in the stage but in no
+// matchable element, or null when focus is outside the stage (then nothing is moved).
+export function focusHolder(stage, elements) {
+  const active = stage?.ownerDocument?.activeElement;
+  if (!active || !stage.contains(active)) return null;
+  return elements.find((p) => p.node === active || p.node.contains(active)) || stage;
+}
+// After the change: focus `node` (the element the holder was paired with) or, inside it, its first focusable element.
+// Without a node, focus the stage. An element that cannot take focus by itself gets tabindex="-1".
+export function moveFocus(stage, node) {
+  const inside = node && (node.matches(FOCUSABLE) ? node : node.querySelector(FOCUSABLE));
+  const target = inside || node || stage;
+  if (!target) return;
+  if (target !== inside && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+}
+
 // Type name of placeholder blocks. They can link to any type.
 export const SKELETON = 'Skeleton';
 

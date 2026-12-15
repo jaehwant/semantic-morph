@@ -61,7 +61,7 @@ The same matching carries a whole workspace from one view to another: twenty-fou
 
 Try them in the [live demo](https://jaehwant.github.io/semantic-morph/), or run them locally with `npm run dev`, and see [examples/README.md](examples/README.md) for what to click.
 
-> **Status: 0.1.0, pre-1.0.** On npm as [`semantic-morph`](https://www.npmjs.com/package/semantic-morph) and [`semantic-morph-react`](https://www.npmjs.com/package/semantic-morph-react). The API may change before 1.0.
+> **Status: pre-1.0.** On npm as [`semantic-morph`](https://www.npmjs.com/package/semantic-morph) and [`semantic-morph-react`](https://www.npmjs.com/package/semantic-morph-react). The API may change before 1.0.
 
 ```bash
 npm install semantic-morph            # core
@@ -73,6 +73,7 @@ npm install semantic-morph-react      # optional React adapter
 - **Pairs elements across two consecutive screens.** `matchElements` takes the elements of the previous screen and the new one and returns which belong together.
 - **Works with or without roles.** If the model puts the same `role` on both screens, those elements are linked. Everything else is inferred from component type, text, order, and the element the user just pressed.
 - **Morphs the pairs.** A small DOM runtime and a React adapter give each pair a shared `view-transition-name`, so the browser animates position and size. Unpaired content follows a transition intent (`drill`, `back`, `expand`, `swap`) defined in CSS.
+- **Keeps keyboard focus.** A screen change replaces the DOM. Focus that was inside the stage follows its element to the one it was paired with, or moves to the stage, instead of falling back to the top of the page.
 - **Covers the wait.** `skeletonSpec` builds a placeholder screen from what is already known, so the screen can start moving before the model responds.
 - **Stays small.** The core is pure ESM with no dependencies and no build step. The matching functions need no DOM.
 
@@ -127,7 +128,7 @@ let current = null;
 rt.blockOf(element); // rendered element → the block it came from
 ```
 
-`createRuntime` uses `defaultCatalog` and `defaultTypePairs` unless you pass your own. `show(spec, { intent, source })` renders the screen and morphs the matched elements. `intent` overrides `spec.transition`.
+`createRuntime` uses `defaultCatalog` and `defaultTypePairs` unless you pass your own. `show(spec, { intent, source })` renders the screen and morphs the matched elements. `intent` overrides `spec.transition`. If keyboard focus is inside the stage when the screen changes, it moves to the element the focused one became, or to the stage (`keepFocus: false` turns this off).
 
 ### Telling the model the format
 
@@ -292,7 +293,7 @@ Most samples are three files: `catalog.js` (the components the AI may use), `age
 - **The evaluation is preliminary.** See the caveat above. It covers one model, six scenarios, and 96 screen pairs. Results for other models, other catalogs, and larger screens are unknown.
 - **Text similarity is character-based.** It misses text that means the same thing in different words.
 - **No latency measurement with a real model**, and no user study of how the transitions feel.
-- **Browser tests do not cover everything.** `npm run test:browser` runs the runtime and seven of the samples in Chromium, Firefox and WebKit (pair morphs, overlapping calls, render errors, reduced motion, no View Transitions API). Focus handling and screen readers are not tested, and how a morph looks is checked by eye only.
+- **Browser tests do not cover everything.** `npm run test:browser` runs the runtime and seven of the samples in Chromium, Firefox and WebKit (pair morphs, overlapping calls, render errors, reduced motion, no View Transitions API). Where keyboard focus lands after a change is tested, but what a screen reader announces during a change is not, and how a morph looks is checked by eye only.
 - **The work home's real-model mode (`?agent=llm`) has not been run against a real model.** Only the checks on the model's reply and the fallback when the call fails are tested.
 - **React adapter:** it starts view transitions itself and has not been tested together with React's own `<ViewTransition>` component or a router's view transitions (for example Next.js). There is no Next.js example yet.
 - **TypeScript types** are written by hand. `npm run typecheck` compiles them against the documented usage; they are not generated from the source, so they can drift from it.
@@ -306,7 +307,7 @@ Contributions are welcome, and small ones are the easiest to accept: a pair of s
 - Screen pairs from other models and other catalogs
 - A text-similarity function that understands meaning, as an option
 - A Next.js example, and a check with React's `<ViewTransition>`
-- Focus handling and screen-reader behavior during a morph
+- Screen-reader behavior during a screen change
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the ground rules and how to add a sample. Questions and ideas: [open an issue](https://github.com/jaehwant/semantic-morph/issues).
 

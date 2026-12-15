@@ -47,6 +47,8 @@ test('React adapter: a pressed card opens its screen', async ({ page }) => {
   await stage.locator('button.card').first().click();
   await expect(stage).toHaveAttribute('data-screen', 'qna', { timeout: 10000 });
   await expect(page.locator('[style*="view-transition-name: r-nav-qna"]')).toHaveCount(1);
+  // The pressed card was replaced: focus is on the element it became, not back on <body>.
+  await expect.poll(() => page.evaluate(() => document.querySelector('[data-screen]').contains(document.activeElement))).toBe(true);
   expect(errors).toEqual([]);
 });
 

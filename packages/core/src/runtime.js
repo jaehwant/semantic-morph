@@ -1,11 +1,11 @@
 // Browser runtime: renders a screen description with the catalog and morphs the matched elements with the View Transitions API.
-import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole, nameNode, nameStage } from './match.js';
+import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole, nameNode, nameStage, focusHolder, moveFocus } from './match.js';
 import { defaultCatalog, defaultTypePairs, defaultLabels, reduceMotion } from './catalog.js';
 
 // Names for inferred pairs. One counter for the whole page, so two runtimes on one page never produce the same name.
 let autoId = 0;
 
-export function createRuntime(stage, { catalog = defaultCatalog, typePairs = defaultTypePairs, labels, weights, onSay, onRender } = {}) {
+export function createRuntime(stage, { catalog = defaultCatalog, typePairs = defaultTypePairs, labels, weights, onSay, onRender, keepFocus = true } = {}) {
   labels = { ...defaultLabels, ...labels };
   let prev = []; // elements currently on screen: { block, node, type, text, role, order }
   let queue = Promise.resolve(); // show() calls run one after another
@@ -51,6 +51,8 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
     const next = describeBlocks(spec.blocks, catalog);
     const anchor = source && prev.find((p) => p.node === source || p.node.contains(source));
     const { pairs, continuity } = matchElements(prev, next, { anchor, weights, typePairs });
+    // Where focus is now. If it is in the stage, it follows its element to the new screen (see update below).
+    const holder = keepFocus ? focusHolder(stage, prev) : null;
 
     // For an inferred pair, the previous element needs the same name right before the transition so the browser links the two.
     // Reusing the previous element's name could collide with an explicit role name on the new screen, so always use a fresh name.
@@ -80,6 +82,12 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
       }
       // Update right away so a transition that starts before this animation ends is matched against the current screen
       prev = next.map((d) => ({ ...d, node: ctx.nodes.get(d.block) })).filter((d) => d.node);
+      // The focused element was replaced with the rest of the screen. Put focus on the element it was paired with,
+      // or on the stage, so it does not fall back to <body>.
+      if (holder) {
+        const pair = pairs.find((p) => p.prev === holder);
+        moveFocus(stage, pair && ctx.nodes.get(pair.next.block));
+      }
     };
 
     const root = document.documentElement;

@@ -16,3 +16,10 @@ export const STAGE_CLASS: 'sm-stage';
 export function nameNode(node: { style: any }, name: string): void;
 /** Names the stage for one transition; returns the function that removes the name again. */
 export function nameStage(stage: { style: any } | null | undefined): () => void;
+/**
+ * The on-screen element that holds focus, the stage when focus is in the stage but in no matchable element,
+ * or null when focus is outside the stage.
+ */
+export function focusHolder<E extends { node: any }>(stage: any, elements: E[]): E | typeof stage | null;
+/** Focuses `node` or its first focusable descendant; without a node, the stage. */
+export function moveFocus(stage: any, node?: any): void;

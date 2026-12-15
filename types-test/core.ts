@@ -44,6 +44,7 @@ const rt = createRuntime(document.body, {
   catalog,
   typePairs: { 'Card>Note': 0.7 },
   labels: { send: 'Send' },
+  keepFocus: false,
   onSay: async (text, source) => { await rt.show(waiting, { source, intent: 'expand' }); void text; },
   onRender: (shown, report) => { void shown.id; void report.pairs[0]?.score; void report.continuity; },
 });

@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
-Repository and samples only; the published packages are unchanged.
+- Keyboard focus is kept in the stage: when the focused element is replaced by a screen change, focus moves to the element it was paired with, or to the stage, instead of falling back to `<body>`. Focus outside the stage is not touched. Core runtime and React adapter; `keepFocus: false` turns it off
+
+Repository and samples:
 
 - README: a Contributing section, the exact commands that reproduce the evaluation table, corrected counts and wording left from before the npm release
 - Samples: on narrow screens the option bar wraps instead of overflowing and its checkboxes keep their labels; page titles follow the language; pages have an icon

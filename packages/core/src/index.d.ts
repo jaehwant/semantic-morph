@@ -136,6 +136,11 @@ export interface RuntimeOptions {
   labels?: Partial<Labels>;
   onSay?: (text: string, source?: HTMLElement) => void;
   onRender?: (spec: ScreenSpec, report: RenderReport) => void;
+  /**
+   * When focus is inside the stage as the screen changes, move it to the element the focused one was paired with
+   * (or to the stage) instead of letting it fall back to `<body>`. Focus outside the stage is never moved. Default `true`.
+   */
+  keepFocus?: boolean;
 }
 
 export interface Runtime {

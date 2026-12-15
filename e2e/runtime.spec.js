@@ -125,3 +125,50 @@ test('without the View Transitions API the screen still changes', async ({ page 
   await expect(page.locator('#stage')).toHaveAttribute('data-screen', 'b');
   await expect(page.locator('#stage .hero')).toHaveCount(1);
 });
+
+// Focus. The screen change replaces the DOM, so without care focus falls back to <body>.
+const focused = (page) => page.evaluate(() => {
+  const a = document.activeElement;
+  return { tag: a.tagName, id: a.id, connected: a.isConnected, inStage: document.getElementById('stage').contains(a), role: a.closest('[data-role]')?.dataset.role ?? null, cls: a.className };
+});
+
+test('focus on a pressed element follows it to the element it became', async ({ page }) => {
+  await page.evaluate((s) => window.rt.show(s), { id: 'a', blocks: [card('Shipping', 'topic'), card('Returns', 'other'), input] });
+  await page.locator('#stage button.card').first().focus();
+  await page.evaluate((s) => window.rt.show(s), { id: 'b', transition: 'drill', blocks: [hero('Shipping', 'topic'), input] });
+  const f = await focused(page);
+  expect(f).toMatchObject({ tag: 'HEADER', connected: true, inStage: true, role: 'topic' });
+  expect(await page.evaluate(() => document.activeElement.getAttribute('tabindex'))).toBe('-1'); // a heading takes focus only from script
+});
+
+test('focus in the input stays in the input of the next screen', async ({ page }) => {
+  await page.evaluate((s) => window.rt.show(s), { id: 'a', blocks: [card('Shipping', 'topic'), input] });
+  await page.locator('#stage input').focus();
+  await page.evaluate((s) => window.rt.show(s), { id: 'b', blocks: [hero('Shipping', 'topic'), { type: 'Input', props: { placeholder: 'Ask about shipping' } }] });
+  const f = await focused(page);
+  expect(f).toMatchObject({ tag: 'INPUT', connected: true, inStage: true });
+  expect(await page.evaluate(() => document.activeElement.placeholder)).toBe('Ask about shipping');
+});
+
+test('focus on an element that has no counterpart moves to the stage, not to the page', async ({ page }) => {
+  await page.evaluate((s) => window.rt.show(s), { id: 'a', blocks: [card('Shipping', 'topic'), card('Returns', 'other')] });
+  await page.locator('#stage button.card').nth(1).focus();
+  await page.evaluate((s) => window.rt.show(s), { id: 'b', blocks: [{ type: 'Answer', props: { text: 'Something else entirely, with no card in it' } }] });
+  expect(await focused(page)).toMatchObject({ tag: 'MAIN', id: 'stage' });
+});
+
+test('focus outside the stage is left where it is, and keepFocus: false turns the behavior off', async ({ page }) => {
+  await page.evaluate((s) => window.rt.show(s), { id: 'a', blocks: [card('Shipping', 'topic')] });
+  await page.evaluate(() => { const b = document.createElement('button'); b.id = 'outside'; b.textContent = 'Host button'; document.body.append(b); b.focus(); });
+  await page.evaluate((s) => window.rt.show(s), { id: 'b', blocks: [hero('Shipping', 'topic')] });
+  expect(await focused(page)).toMatchObject({ tag: 'BUTTON', id: 'outside' });
+
+  await page.evaluate(async (s) => {
+    const stage = document.getElementById('stage2');
+    const rt = window.sm.createRuntime(stage, { keepFocus: false });
+    await rt.show(s[0]);
+    stage.querySelector('button.card').focus();
+    await rt.show(s[1]);
+  }, [{ id: 'a', blocks: [card('Shipping', 'topic')] }, { id: 'b', blocks: [hero('Shipping', 'topic')] }]);
+  expect((await focused(page)).tag).toBe('BODY');
+});

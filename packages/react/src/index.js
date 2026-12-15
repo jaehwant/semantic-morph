@@ -7,7 +7,7 @@
 // render the new screen with flushSync inside startViewTransition so the browser morphs between the two.
 import { createElement, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole, nameNode, nameStage, PAIR_CLASS } from 'semantic-morph/match';
+import { describeBlocks, matchElements, roleName, isBlock, propsOf, hasRole, nameNode, nameStage, focusHolder, moveFocus, PAIR_CLASS } from 'semantic-morph/match';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +56,7 @@ function renderBlocks(blocks, ctx) {
 let autoId = 0;
 
 export const MorphStage = forwardRef(function MorphStage(
-  { spec, catalog, source, intent, typePairs, weights, onSay, onRender, as = 'main', ...rest },
+  { spec, catalog, source, intent, typePairs, weights, onSay, onRender, keepFocus = true, as = 'main', ...rest },
   ref,
 ) {
   const [shown, setShown] = useState(() => ({ spec, names: new Map(), version: 0 }));
@@ -64,13 +64,19 @@ export const MorphStage = forwardRef(function MorphStage(
   const elements = useRef([]); // matchable elements currently on screen (with node)
   const stageNode = useRef(null);
   const latest = useRef({});
-  latest.current = { catalog, source, intent, typePairs, weights, onRender };
+  latest.current = { catalog, source, intent, typePairs, weights, onRender, keepFocus };
+  const pendingFocus = useRef(null); // set before a transition when focus is in the stage: { block } to focus after the render
 
   // After every render, remember what is on screen now.
   useIsoLayoutEffect(() => {
     elements.current = shown.spec
       ? describeBlocks(shown.spec.blocks, latest.current.catalog).map((d) => ({ ...d, node: nodes.current.get(d.block) })).filter((d) => d.node)
       : [];
+    // The focused element was replaced with the rest of the screen: focus the element it was paired with, or the stage.
+    if (pendingFocus.current) {
+      moveFocus(stageNode.current, nodes.current.get(pendingFocus.current.block));
+      pendingFocus.current = null;
+    }
   }, [shown]);
 
   useImperativeHandle(ref, () => ({
@@ -94,6 +100,8 @@ export const MorphStage = forwardRef(function MorphStage(
     const anchor = o.source ? prev.find((p) => p.node === o.source || p.node.contains(o.source)) : undefined;
     const plan = planTransition(prev, spec, o.catalog, { anchor, weights: o.weights, typePairs: o.typePairs, nextId: () => `x${++autoId}` });
     for (const [p, name] of plan.prevNames) nameNode(p.node, name);
+    const holder = o.keepFocus ? focusHolder(stageNode.current, prev) : null;
+    pendingFocus.current = holder ? { block: plan.pairs.find((p) => p.prev === holder)?.next.block } : null;
 
     onPage.current = spec;
     const next = (s) => ({ spec, names: plan.names, version: s.version + 1 });

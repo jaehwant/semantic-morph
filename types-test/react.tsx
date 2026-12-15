@@ -14,6 +14,7 @@ export function App({ first }: { first: ScreenSpec }) {
   const stage = useRef<MorphStageHandle>(null);
   return (
     <MorphStage
+      keepFocus={false}
       ref={stage}
       spec={spec}
       source={source}

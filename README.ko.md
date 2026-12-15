@@ -2,6 +2,7 @@
 
 # semantic-morph
 
+[![npm](https://img.shields.io/npm/v/semantic-morph.svg)](https://www.npmjs.com/package/semantic-morph)
 [![test](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml/badge.svg)](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
@@ -61,7 +62,12 @@ semantic-morph는 AI가 만든 두 화면에서 같은 요소를 찾아 브라�
 
 설치 없이 [라이브 데모](https://jaehwant.github.io/semantic-morph/ko/)에서 바로 볼 수 있고, `npm run dev`로 직접 실행할 수도 있습니다. 무엇을 눌러 볼지는 [examples/README.md](examples/README.md)(영어)에 있습니다.
 
-> **상태: 공개 전 프로토타입.** 아직 npm에 올리지 않았고 API는 바뀔 수 있습니다.
+> **상태: 0.1.0, 1.0 이전.** npm에 [`semantic-morph`](https://www.npmjs.com/package/semantic-morph)와 [`semantic-morph-react`](https://www.npmjs.com/package/semantic-morph-react)로 올라가 있습니다. 1.0 전까지 API는 바뀔 수 있습니다.
+
+```bash
+npm install semantic-morph            # 코어
+npm install semantic-morph-react      # 선택: React 어댑터
+```
 
 ## 하는 일
 

@@ -1,5 +1,6 @@
 # semantic-morph
 
+[![npm](https://img.shields.io/npm/v/semantic-morph.svg)](https://www.npmjs.com/package/semantic-morph)
 [![test](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml/badge.svg)](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
@@ -60,7 +61,12 @@ The same matching carries a whole workspace from one view to another: twenty-fou
 
 Try them in the [live demo](https://jaehwant.github.io/semantic-morph/), or run them locally with `npm run dev`, and see [examples/README.md](examples/README.md) for what to click.
 
-> **Status: pre-release prototype.** It is not on npm yet, and the API may change.
+> **Status: 0.1.0, pre-1.0.** On npm as [`semantic-morph`](https://www.npmjs.com/package/semantic-morph) and [`semantic-morph-react`](https://www.npmjs.com/package/semantic-morph-react). The API may change before 1.0.
+
+```bash
+npm install semantic-morph            # core
+npm install semantic-morph-react      # optional React adapter
+```
 
 ## What it does
 

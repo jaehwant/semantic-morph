@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-First version prepared for npm. Pre-1.0: the API may change.
+First version on npm (`semantic-morph`, `semantic-morph-react`). Pre-1.0: the API may change.
 
 - Prompt helpers (`semantic-morph/prompt`): `screenPrompt`, `screenSchema`, `userMessage`, `ROLE_GUIDE`, for the default catalog or your own components
 - For AI tools: `llms.txt`, `docs/agent-guide.md`, `AGENTS.md`, and a one-file quick start (`examples/quickstart`)

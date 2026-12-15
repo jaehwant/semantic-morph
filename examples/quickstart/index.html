@@ -2,7 +2,7 @@
 <!--
   semantic-morph quick start: one file, no build step, no model.
   Copy this file anywhere and open it through any static server (for example `python3 -m http.server`).
-  The library is loaded from the public GitHub repository through jsDelivr. After `npm install semantic-morph`,
+  The library is loaded from npm through jsDelivr, pinned to a version. After `npm install semantic-morph`,
   delete the import map and the <link>, and import 'semantic-morph' and 'semantic-morph/transitions.css' from your bundler.
 -->
 <html lang="en">
@@ -10,9 +10,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>semantic-morph quick start</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jaehwant/semantic-morph@main/packages/core/src/transitions.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-morph@0.1.0/src/transitions.css">
 <script type="importmap">
-{ "imports": { "semantic-morph": "https://cdn.jsdelivr.net/gh/jaehwant/semantic-morph@main/packages/core/src/index.js" } }
+{ "imports": { "semantic-morph": "https://cdn.jsdelivr.net/npm/semantic-morph@0.1.0/src/index.js" } }
 </script>
 <style>
 /* Looks of the default catalog. The library ships behavior, not a theme. */

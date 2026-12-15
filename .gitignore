@@ -9,3 +9,6 @@ eval/data/results*.json
 # Playwright output
 test-results/
 playwright-report/
+
+# Next.js example build output
+examples/next/.next/

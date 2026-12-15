@@ -267,6 +267,7 @@ node eval/run.js --variant noroles --labels eval/data/labels.ai.noroles.json    
 | [`examples/quickstart`](examples/quickstart) | One HTML file to copy: three orders, one opens into its detail and back. No build step, no model. |
 | [`examples/vanilla`](examples/vanilla) | Customer support with the default catalog. Optimistic transition, prefetch, and a panel that shows every matching score. |
 | [`examples/react`](examples/react) | The same matching with React components (the customer-support demo). |
+| [`examples/next`](examples/next) | A Next.js app (App Router). The server writes each screen, the first one is server-rendered, and `<MorphStage>` morphs in a client component next to React's `<ViewTransition>` for route changes. Installs the packages from npm; run it with `npm install && npm run dev` in its folder. |
 | [`examples/llm`](examples/llm) | A small server that asks a real LLM for the screen description (`npm run dev:llm`, needs an API key in your environment). |
 
 Most samples are three files: `catalog.js` (the components the AI may use), `agent.js` (what the AI answers) and `main.js` (one call to `boot()` from [`examples/shared`](examples/shared)). The full-screen samples (`home`, `project`, `analytics`, `replay`) have their own page and styles. See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.
@@ -295,7 +296,7 @@ Most samples are three files: `catalog.js` (the components the AI may use), `age
 - **No latency measurement with a real model**, and no user study of how the transitions feel.
 - **Browser tests do not cover everything.** `npm run test:browser` runs the runtime and seven of the samples in Chromium, Firefox and WebKit (pair morphs, overlapping calls, render errors, reduced motion, no View Transitions API). Where keyboard focus lands after a change is tested, but what a screen reader announces during a change is not, and how a morph looks is checked by eye only.
 - **The work home's real-model mode (`?agent=llm`) has not been run against a real model.** Only the checks on the model's reply and the fallback when the call fails are tested.
-- **React adapter:** it starts view transitions itself and has not been tested together with React's own `<ViewTransition>` component or a router's view transitions (for example Next.js). There is no Next.js example yet.
+- **React adapter:** it starts view transitions itself. The Next.js example runs it next to React's own `<ViewTransition>` (route changes animated by React, screen changes by semantic-morph), but one update that changes both at the same moment has not been tried, and the example is checked in Chromium only.
 - **TypeScript types** are written by hand. `npm run typecheck` compiles them against the documented usage; they are not generated from the source, so they can drift from it.
 - Without View Transitions API support, or with reduced motion turned on, screens change without animation.
 
@@ -306,7 +307,7 @@ Contributions are welcome, and small ones are the easiest to accept: a pair of s
 - Human labels for the evaluation set (`eval/label.html` is the labeling page)
 - Screen pairs from other models and other catalogs
 - A text-similarity function that understands meaning, as an option
-- A Next.js example, and a check with React's `<ViewTransition>`
+- An update that changes a route and the stage's screen together, with React's `<ViewTransition>`
 - Screen-reader behavior during a screen change
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the ground rules and how to add a sample. Questions and ideas: [open an issue](https://github.com/jaehwant/semantic-morph/issues).

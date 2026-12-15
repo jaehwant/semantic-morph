@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Repository only; the published packages are unchanged.
+
+- Next.js example (`examples/next`, App Router): server-written screens, a server-rendered first screen, `<MorphStage>` in a client component next to React's `<ViewTransition>` for route changes, with a browser check in CI
+
 ## 0.1.1
 
 - Keyboard focus is kept in the stage: when the focused element is replaced by a screen change, focus moves to the element it was paired with, or to the stage, instead of falling back to `<body>`. Focus outside the stage is not touched. Core runtime and React adapter; `keepFocus: false` turns it off

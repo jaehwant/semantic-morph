@@ -1,0 +1,17 @@
+/* Looks of this example's components. The library ships behavior, not a theme. */
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f4f4f1; color: #1c1c1a; }
+.nav { display: flex; gap: 16px; max-width: 560px; margin: 24px auto 0; padding: 0 20px; font-size: 14px; }
+.nav a { color: #3b5bdb; text-decoration: none; } .nav a:hover { text-decoration: underline; }
+#stage { max-width: 560px; margin: 24px auto; padding: 0 20px; display: grid; gap: 14px; }
+#stage:focus { outline: none; }
+.hero h1 { margin: 0; font-size: 28px; } .hero p { margin: 4px 0 0; color: #666; }
+.hero:focus { outline: none; }
+.grid { display: grid; gap: 10px; }
+.card { display: grid; gap: 2px; text-align: left; font: inherit; color: inherit; padding: 14px 16px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px #0002; cursor: pointer; }
+.card .body { color: #666; font-size: 14px; }
+.list { margin: 0; padding: 0; list-style: none; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px #0002; }
+.list li { display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #eee; } .list li:first-child { border: 0; }
+.list .meta { color: #666; }
+.chips { display: flex; gap: 8px; } .chip { font: inherit; color: inherit; padding: 6px 14px; border: 1px solid #ccc; border-radius: 99px; background: none; cursor: pointer; }
+.status { display: block; max-width: 560px; margin: 0 auto; padding: 0 20px; font-size: 13px; color: #666; }
+.about { max-width: 560px; margin: 24px auto; padding: 0 20px; } .about h1 { font-size: 28px; margin: 0 0 8px; }

@@ -131,6 +131,12 @@ One product is a card, a detail heading and a cart line. What to try: **Under $1
 A demo with the default catalog, prefetching and a panel that shows every matching score,
 and the same matching with React components.
 
+## 6. Next.js (`next`)
+
+A Next.js app of its own, not served by `npm run dev`: `cd examples/next && npm install && npm run dev`.
+The server writes the screens, the first one is in the server's HTML, and the morph runs in a client component.
+See [next/README.md](next/README.md).
+
 ## How a sample is put together
 
 | File | What it holds |

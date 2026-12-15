@@ -5,7 +5,7 @@ import { defaultCatalog, defaultTypePairs, defaultLabels, reduceMotion } from '.
 // Names for inferred pairs. One counter for the whole page, so two runtimes on one page never produce the same name.
 let autoId = 0;
 
-export function createRuntime(stage, { catalog = defaultCatalog, typePairs = defaultTypePairs, labels, weights, onSay, onRender, keepFocus = true } = {}) {
+export function createRuntime(stage, { catalog = defaultCatalog, typePairs = defaultTypePairs, labels, weights, similarity, onSay, onRender, keepFocus = true } = {}) {
   labels = { ...defaultLabels, ...labels };
   let prev = []; // elements currently on screen: { block, node, type, text, role, order }
   let queue = Promise.resolve(); // show() calls run one after another
@@ -50,7 +50,7 @@ export function createRuntime(stage, { catalog = defaultCatalog, typePairs = def
     ctx.render = (b) => renderBlock(b, ctx); // used by container components to render their child blocks
     const next = describeBlocks(spec.blocks, catalog);
     const anchor = source && prev.find((p) => p.node === source || p.node.contains(source));
-    const { pairs, continuity } = matchElements(prev, next, { anchor, weights, typePairs });
+    const { pairs, continuity } = matchElements(prev, next, { anchor, weights, typePairs, similarity });
     // Where focus is now. If it is in the stage, it follows its element to the new screen (see update below).
     const holder = keepFocus ? focusHolder(stage, prev) : null;
 

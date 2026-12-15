@@ -45,6 +45,7 @@ const rt = createRuntime(document.body, {
   typePairs: { 'Card>Note': 0.7 },
   labels: { send: 'Send' },
   keepFocus: false,
+  similarity: (a, b) => (a === b ? 1 : 0),
   onSay: async (text, source) => { await rt.show(waiting, { source, intent: 'expand' }); void text; },
   onRender: (shown, report) => { void shown.id; void report.pairs[0]?.score; void report.continuity; },
 });

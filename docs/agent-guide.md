@@ -1,7 +1,7 @@
 # semantic-morph: guide for AI agents and the people who direct them
 
 Read this when you are asked to add semantic-morph to an app, or to decide whether it fits.
-Everything here is checked against version 0.1.1. Types with doc comments: `packages/core/src/index.d.ts`, `packages/core/src/prompt.d.ts`, `packages/react/src/index.d.ts`.
+Everything here is checked against version 0.1.2. Types with doc comments: `packages/core/src/index.d.ts`, `packages/core/src/prompt.d.ts`, `packages/react/src/index.d.ts`.
 
 ## What it is, in three sentences
 
@@ -127,6 +127,7 @@ const catalog = {
 
 ## Limits to tell the user about
 
+- The built-in text similarity compares characters, not meaning. `matchElements`, `createRuntime` and `<MorphStage>` take `similarity: (a, b) => 0..1` to replace it (synchronous: look up precomputed values).
 - Browsers: Chrome/Edge 111+, Safari 18.0+, Firefox 144+ morph. Others change screens with no animation. Intent animations need Chrome/Edge 125+, Safari 18.2+.
 - While a morph runs (0.55 s) the page does not receive clicks.
 - The inference rules were tuned on 96 screen pairs produced by one model, with labels made by a model and not yet checked by people.

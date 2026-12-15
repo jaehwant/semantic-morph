@@ -106,7 +106,7 @@ const { pairs, continuity } = matchElements(prev, next, { anchor: prev[2], typeP
 // pairs: [{ prev, next, how: 'explicit' | 'inferred', score }]
 ```
 
-`anchor` is the previous-screen element the user pressed. `weights` and `typePairs` are optional.
+`anchor` is the previous-screen element the user pressed. `weights` and `typePairs` are optional. So is `similarity`, a function `(a, b) => 0..1` that replaces the built-in character-based text similarity, for example with one that compares meaning. It is called synchronously for every candidate pair, so have it look up values you computed beforehand.
 
 ### Core: DOM runtime
 
@@ -292,12 +292,12 @@ Most samples are three files: `catalog.js` (the components the AI may use), `age
 ## Limitations
 
 - **The evaluation is preliminary.** See the caveat above. It covers one model, six scenarios, and 96 screen pairs. Results for other models, other catalogs, and larger screens are unknown.
-- **Text similarity is character-based.** It misses text that means the same thing in different words.
+- **The built-in text similarity is character-based.** It misses text that means the same thing in different words. The `similarity` option takes a function of your own in its place; a ready-made one that compares meaning is not included.
 - **No latency measurement with a real model**, and no user study of how the transitions feel.
 - **Browser tests do not cover everything.** `npm run test:browser` runs the runtime and seven of the samples in Chromium, Firefox and WebKit (pair morphs, overlapping calls, render errors, reduced motion, no View Transitions API). Where keyboard focus lands after a change is tested, but what a screen reader announces during a change is not, and how a morph looks is checked by eye only.
 - **The work home's real-model mode (`?agent=llm`) has not been run against a real model.** Only the checks on the model's reply and the fallback when the call fails are tested.
 - **React adapter:** it starts view transitions itself. The Next.js example runs it next to React's own `<ViewTransition>` (route changes animated by React, screen changes by semantic-morph), but one update that changes both at the same moment has not been tried, and the example is checked in Chromium only.
-- **TypeScript types** are written by hand. `npm run typecheck` compiles them against the documented usage; they are not generated from the source, so they can drift from it.
+- **TypeScript types** are written by hand, not generated from the source. `npm run typecheck` compiles them against the documented usage, and a test fails when an export, an option or a prop exists in the source but not in the types (or the other way round). Types of arguments and return values can still drift.
 - Without View Transitions API support, or with reduced motion turned on, screens change without animation.
 
 ## Contributing
@@ -306,7 +306,7 @@ Contributions are welcome, and small ones are the easiest to accept: a pair of s
 
 - Human labels for the evaluation set (`eval/label.html` is the labeling page)
 - Screen pairs from other models and other catalogs
-- A text-similarity function that understands meaning, as an option
+- A ready-made text-similarity function that compares meaning (the `similarity` option takes one)
 - An update that changes a route and the stage's screen together, with React's `<ViewTransition>`
 - Screen-reader behavior during a screen change
 

@@ -140,3 +140,38 @@ describe('skeletonSpec: skeleton screen', () => {
     assert.deepEqual(skeletonSpec('x', { type: 'Card', props: {} }).blocks.map((b) => b.type), ['Skeleton', 'Skeleton']);
   });
 });
+
+describe('similarity: a replaceable text-similarity function', () => {
+  // Same meaning, different words: the built-in character-based similarity cannot link these.
+  const prev = [el('Card', 'Refund my order', 0), el('Card', 'Reset my password', 1)];
+  const next = [el('Card', 'Get my money back', 0), el('Card', 'I cannot sign in', 1)];
+  const meaning = { 'Refund my order|Get my money back': 0.9, 'Reset my password|I cannot sign in': 0.85 };
+  const byMeaning = (a, b) => meaning[`${a}|${b}`] ?? 0;
+
+  test('the built-in similarity does not link text that means the same in other words', () => {
+    assert.equal(matchElements(prev, next).pairs.length, 0);
+  });
+
+  test('a custom function links them, one to one', () => {
+    const { pairs } = matchElements(prev, next, { similarity: byMeaning });
+    assert.deepEqual(pairs.map((p) => [p.prev.text, p.next.text]), [['Refund my order', 'Get my money back'], ['Reset my password', 'I cannot sign in']], show(pairs));
+    assert.ok(pairs.every((p) => p.how === 'inferred'));
+  });
+
+  test('explicit roles are linked before the function is asked', () => {
+    const calls = [];
+    const { pairs } = matchElements([el('Card', 'A', 0, 'x')], [el('Hero', 'B', 0, 'x')], { similarity: (a, b) => { calls.push([a, b]); return 0; } });
+    assert.equal(pairs.length, 1);
+    assert.equal(pairs[0].how, 'explicit');
+    assert.deepEqual(calls, []);
+  });
+
+  test('values that are not a number from 0 to 1 are clamped instead of breaking the scores', () => {
+    for (const bad of [NaN, -3, undefined, 'x', null]) {
+      assert.equal(matchElements(prev, next, { similarity: () => bad }).pairs.length, 0, String(bad));
+    }
+    const { pairs } = matchElements(prev, next, { similarity: (a, b) => (byMeaning(a, b) ? 50 : 0) });
+    assert.equal(pairs.length, 2);
+    assert.ok(pairs.every((p) => p.score <= 1.4), show(pairs)); // 50 counted as 1, not as 50
+  });
+});

@@ -39,6 +39,11 @@ export interface MorphStageProps extends Omit<HTMLAttributes<HTMLElement>, 'chil
   onSay?: (text: string, source?: HTMLElement) => void;
   onRender?: (spec: ScreenSpec, report: RenderReport) => void;
   /**
+   * Text similarity of two elements' texts, 0..1. Replaces the built-in character-based `textSim`, for example with one
+   * that compares meaning. It is called synchronously for every candidate pair, so look up values you computed beforehand.
+   */
+  similarity?: (a: string, b: string) => number;
+  /**
    * When focus is inside the stage as the screen changes, move it to the element the focused one was paired with
    * (or to the stage) instead of letting it fall back to `<body>`. Focus outside the stage is never moved. Default `true`.
    */
@@ -67,5 +72,5 @@ export function planTransition(
   prevElements: Element[],
   spec: ScreenSpec,
   catalog: Record<string, { text?: (props: any) => string }>,
-  options: { anchor?: Element; weights?: Weights; typePairs?: TypePairs; nextId: () => number | string },
+  options: { anchor?: Element; weights?: Weights; typePairs?: TypePairs; similarity?: (a: string, b: string) => number; nextId: () => number | string },
 ): TransitionPlan;

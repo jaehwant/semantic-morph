@@ -21,10 +21,11 @@ const { pairs, continuity } = matchElements(prev, next, { anchor: prev[2], typeP
 
 | API | Description |
 |---|---|
-| `matchElements(prev, next, { anchor, weights, typePairs })` | Links explicit roles first, then infers the rest one-to-one by score (type, text, order, anchor, uniqueness) |
+| `matchElements(prev, next, { anchor, weights, typePairs, similarity })` | Links explicit roles first, then infers the rest one-to-one by score (type, text, order, anchor, uniqueness) |
 | `describeBlocks(blocks, catalog)` | Flattens only the blocks whose catalog entry has `text()`. For a container, its children are flattened instead |
 | `textSim(a, b)` | Character-bigram Dice coefficient combined with containment (0 to 1) |
 | `skeletonSpec(text, anchorBlock, { slots, keep, echo, tail })` | The skeleton screen to show before the AI responds. Settings for the default catalog are in `defaultSkeleton` |
+| `similarity` option | A function `(a, b) => 0..1` that replaces `textSim`, for example one that compares meaning. Called synchronously for every candidate pair: look up values you computed beforehand. `createRuntime` and `<MorphStage>` take the same option |
 | `WEIGHTS` | Default weights. Pass your own through the `weights` option |
 | `typePairs` option | Table of cross-type pairs that may be linked. The core has no default; the table for the default catalog is `defaultTypePairs` |
 
@@ -66,7 +67,7 @@ const rt = createRuntime(document.getElementById('stage'), {
   onSay: (text, sourceEl) => { /* user input → call the AI → rt.show(spec, { source: sourceEl }) */ },
   onRender: (spec, { pairs, continuity }) => {},
   labels: { send: 'Ask', input: 'Your question' }, // user-visible strings (defaults: 'Send', 'Message')
-  // catalog, weights, and typePairs can be replaced too
+  // catalog, weights, typePairs and similarity can be replaced too
 });
 await rt.show(spec, { intent: 'drill', source });
 rt.blockOf(element); // rendered element → the screen-description block it came from

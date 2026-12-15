@@ -72,7 +72,8 @@ export function typeSim(a, b, typePairs = {}) {
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const bigrams = (s) => { const out = new Set(); for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2)); return out; };
 
-// Character-bigram Dice coefficient plus containment. A real product could swap in sentence embeddings.
+// Character-bigram Dice coefficient plus containment. It sees characters, not meaning: pass your own function as the
+// `similarity` option of matchElements (for example one backed by embeddings you computed beforehand) to replace it.
 export function textSim(a, b) {
   const x = norm(a), y = norm(b);
   if (!x || !y) return 0;
@@ -114,7 +115,10 @@ export function describeBlocks(blocks, catalog) {
 }
 
 // Takes the previous and next element lists and returns the pairs and the continuity (0..1).
-export function matchElements(prev, next, { anchor, weights = WEIGHTS, typePairs = {} } = {}) {
+// similarity(a, b): text similarity of two elements' texts, 0..1. Synchronous. Default: textSim.
+export function matchElements(prev, next, { anchor, weights = WEIGHTS, typePairs = {}, similarity = textSim } = {}) {
+  // A value outside 0..1, or not a number, from a custom function must not break the scores.
+  const sim = (a, b) => { const v = Number(similarity(a, b)); return v >= 0 ? Math.min(v, 1) : 0; };
   const pairs = [];
   const usedPrev = new Set(), usedNext = new Set();
 
@@ -144,7 +148,7 @@ export function matchElements(prev, next, { anchor, weights = WEIGHTS, typePairs
       const t0 = typeSim(p.type, n.type, typePairs);
       if (!t0) continue;
       const t = isAnchor && weights.anchorPromote ? 1 : t0; // the pressed element often turns into a different type (card → title)
-      const txt = textSim(p.text, n.text);
+      const txt = sim(p.text, n.text);
       const unique = p.type === n.type && prevCount.get(p.type) === 1 && nextCount.get(n.type) === 1;
       const slot = p.type === n.type && p.slot && n.slot;
       if (weights.minText && txt < weights.minText && !isAnchor && !slot && p.type !== SKELETON && n.type !== SKELETON) continue;

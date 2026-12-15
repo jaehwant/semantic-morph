@@ -15,9 +15,9 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 // Pure: plans a transition from the elements on screen and a new screen description.
 //   names:     new-screen block → view-transition-name for inferred pairs
 //   prevNames: [previous element, name] names to set on the previous DOM right before the transition
-export function planTransition(prevElements, spec, catalog, { anchor, weights, typePairs, nextId } = {}) {
+export function planTransition(prevElements, spec, catalog, { anchor, weights, typePairs, similarity, nextId } = {}) {
   const next = describeBlocks(spec.blocks, catalog);
-  const { pairs, continuity } = matchElements(prevElements, next, { anchor, weights, typePairs });
+  const { pairs, continuity } = matchElements(prevElements, next, { anchor, weights, typePairs, similarity });
   const names = new Map();
   const prevNames = [];
   for (const p of pairs) {
@@ -56,7 +56,7 @@ function renderBlocks(blocks, ctx) {
 let autoId = 0;
 
 export const MorphStage = forwardRef(function MorphStage(
-  { spec, catalog, source, intent, typePairs, weights, onSay, onRender, keepFocus = true, as = 'main', ...rest },
+  { spec, catalog, source, intent, typePairs, weights, similarity, onSay, onRender, keepFocus = true, as = 'main', ...rest },
   ref,
 ) {
   const [shown, setShown] = useState(() => ({ spec, names: new Map(), version: 0 }));
@@ -64,7 +64,7 @@ export const MorphStage = forwardRef(function MorphStage(
   const elements = useRef([]); // matchable elements currently on screen (with node)
   const stageNode = useRef(null);
   const latest = useRef({});
-  latest.current = { catalog, source, intent, typePairs, weights, onRender, keepFocus };
+  latest.current = { catalog, source, intent, typePairs, weights, similarity, onRender, keepFocus };
   const pendingFocus = useRef(null); // set before a transition when focus is in the stage: { block } to focus after the render
 
   // After every render, remember what is on screen now.
@@ -98,7 +98,7 @@ export const MorphStage = forwardRef(function MorphStage(
     const o = latest.current;
     const prev = elements.current;
     const anchor = o.source ? prev.find((p) => p.node === o.source || p.node.contains(o.source)) : undefined;
-    const plan = planTransition(prev, spec, o.catalog, { anchor, weights: o.weights, typePairs: o.typePairs, nextId: () => `x${++autoId}` });
+    const plan = planTransition(prev, spec, o.catalog, { anchor, weights: o.weights, typePairs: o.typePairs, similarity: o.similarity, nextId: () => `x${++autoId}` });
     for (const [p, name] of plan.prevNames) nameNode(p.node, name);
     const holder = o.keepFocus ? focusHolder(stageNode.current, prev) : null;
     pendingFocus.current = holder ? { block: plan.pairs.find((p) => p.prev === holder)?.next.block } : null;

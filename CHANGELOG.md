@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
-Repository only; the published packages are unchanged.
+- `similarity` option: a function `(a, b) => 0..1` that replaces the built-in character-based text similarity, for `matchElements`, `createRuntime` and `<MorphStage>`. Values outside 0..1 are clamped
+- A test fails when an export, an option or a prop is in the source but not in the hand-written types, or the other way round
+
+Repository:
 
 - Next.js example (`examples/next`, App Router): server-written screens, a server-rendered first screen, `<MorphStage>` in a client component next to React's `<ViewTransition>` for route changes, with a browser check in CI
 

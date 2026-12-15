@@ -59,6 +59,11 @@ export interface MatchOptions<E extends Element = Element> {
   anchor?: E;
   weights?: Weights;
   typePairs?: TypePairs;
+  /**
+   * Text similarity of two elements' texts, 0..1. Replaces the built-in character-based `textSim`, for example with one
+   * that compares meaning. It is called synchronously for every candidate pair, so look up values you computed beforehand.
+   */
+  similarity?: (a: string, b: string) => number;
 }
 
 export interface MatchResult<E extends Element = Element> {
@@ -136,6 +141,11 @@ export interface RuntimeOptions {
   labels?: Partial<Labels>;
   onSay?: (text: string, source?: HTMLElement) => void;
   onRender?: (spec: ScreenSpec, report: RenderReport) => void;
+  /**
+   * Text similarity of two elements' texts, 0..1. Replaces the built-in character-based `textSim`, for example with one
+   * that compares meaning. It is called synchronously for every candidate pair, so look up values you computed beforehand.
+   */
+  similarity?: (a: string, b: string) => number;
   /**
    * When focus is inside the stage as the screen changes, move it to the element the focused one was paired with
    * (or to the stage) instead of letting it fall back to `<body>`. Focus outside the stage is never moved. Default `true`.

@@ -1,6 +1,6 @@
 {
   "name": "semantic-morph",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "Apache-2.0",
   "description": "Seamless, semantically matched transitions between AI-generated screens (View Transitions API).",
   "type": "module",

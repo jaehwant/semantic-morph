@@ -24,7 +24,7 @@ import 'semantic-morph/transitions.css';
 />
 ```
 
-Other props: `intent` (overrides `spec.transition`), `weights`, `keepFocus` (default `true`: focus inside the stage follows its element to the new screen, or moves to the stage), and `as` (element type of the stage, default `main`). Remaining props are passed to the stage element.
+Other props: `intent` (overrides `spec.transition`), `weights`, `similarity` (your own text-similarity function, see the core README), `keepFocus` (default `true`: focus inside the stage follows its element to the new screen, or moves to the stage), and `as` (element type of the stage, default `main`). Remaining props are passed to the stage element.
 
 ## Catalog components
 

@@ -3,7 +3,7 @@
 [![test](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml/badge.svg)](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**[Live demo](https://jaehwant.github.io/semantic-morph/)** · [한국어 데모](https://jaehwant.github.io/semantic-morph/examples/?lang=ko)
+**[Live demo](https://jaehwant.github.io/semantic-morph/)** · [한국어](https://jaehwant.github.io/semantic-morph/ko/) · [한국어 README](README.ko.md)
 
 **When an AI recomposes the screen, the things that are still the same should move, not vanish.**
 semantic-morph is a small matching layer that finds which elements of two AI-generated screens are the same thing, and morphs them with the browser's View Transitions API.

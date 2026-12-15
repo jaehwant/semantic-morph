@@ -4,7 +4,7 @@
 npm run dev
 ```
 
-Open http://localhost:5173. Every sample runs offline, in English or Korean (`?lang=ko`, or pick a language on the list page): the "AI" is a mock that answers after a delay.
+Open http://localhost:5173. Every sample runs offline, in English, or in Korean with `?lang=ko` (the Korean page at `/ko/` links to them that way): the "AI" is a mock that answers after a delay.
 The morph is visible in browsers that support the View Transitions API (current Chrome, Edge and Safari).
 
 Two things work in every sample:

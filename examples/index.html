@@ -45,81 +45,71 @@ h2 + p { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
 </head>
 <body>
 <main>
-  <div class="top"><b>semantic-morph</b><a href="https://github.com/jaehwant/semantic-morph">GitHub</a><span><a href="?lang=ko">한국어</a> · <a href="?lang=en">English</a></span></div>
+  <div class="top"><b>semantic-morph</b><a href="https://github.com/jaehwant/semantic-morph">GitHub</a><span><a href="../ko/" lang="ko">한국어</a></span></div>
 
   <section class="hero">
-    <h1 data-ko="말한 것과 지금 상태에 맞춰, 화면이 새로 그려집니다">Say what you need. The screen is composed for it, and drawn as the answer arrives.</h1>
-    <p data-ko="AI가 화면을 매번 새로 구성해도, 그대로인 요소는 사라지지 않고 제자리에서 새 자리로 이동합니다. semantic-morph는 두 화면에서 같은 요소를 찾아 이어 주는 작은 매칭 레이어입니다.">When an AI composes every screen anew, the things that are still the same should move, not vanish. semantic-morph is a small matching layer that finds the same elements across two AI-generated screens and carries them over.</p>
+    <h1>Say what you need. The screen is composed for it, and drawn as the answer arrives.</h1>
+    <p>When an AI composes every screen anew, the things that are still the same should move, not vanish. semantic-morph is a small matching layer that finds the same elements across two AI-generated screens and carries them over.</p>
     <div class="cta">
-      <a class="is-main sample" href="home/" data-ko="데모 열기">Open the demo</a>
-      <a href="https://github.com/jaehwant/semantic-morph#quick-start" data-ko="코드 보기">See the code</a>
+      <a class="is-main sample" href="home/">Open the demo</a>
+      <a href="https://github.com/jaehwant/semantic-morph#quick-start">See the code</a>
     </div>
   </section>
 
   <a class="shot sample" href="home/">
-    <img data-src="../docs/images/home.gif" data-ko-src="../docs/images/home.ko.gif" width="800" height="500" alt="A typed sentence is answered with a screen drawn block by block; the menus of the previous screen move into it" data-ko-alt="입력한 문장에 맞는 화면이 블록 단위로 그려지고, 이전 화면의 메뉴가 새 화면으로 이동한다">
-    <small data-ko="업무 홈 데모를 원래 속도로 녹화한 것입니다. 화면을 구성하는 부분과 답이 도착하는 속도는 모델 대신 규칙으로 흉내 낸 것입니다. 눌러서 직접 해 보세요.">The work home demo, recorded at normal speed. The composer and the arrival speed are a rule-based stand-in for a model. Click to try it.</small>
+    <img src="../docs/images/home.gif" width="800" height="500" alt="A typed sentence is answered with a screen drawn block by block; the menus of the previous screen move into it">
+    <small>The work home demo, recorded at normal speed. The composer and the arrival speed are a rule-based stand-in for a model. Click to try it.</small>
   </a>
 
   <ul class="points">
-    <li><strong data-ko="1. 문장마다 다른 화면">1. A screen for each sentence</strong>
-      <span data-ko="“오후 회의 준비해야 해”, “다음 주에 부산 출장 가야 해”. 문장마다 필요한 메뉴를 모아 그 일의 화면을 구성합니다.">“I need to prepare for the afternoon meeting”, “I have to travel to Busan next week”: each gets a screen gathered from the menus that job needs.</span></li>
-    <li><strong data-ko="2. 상태에 따라 달라지는 화면">2. Composed for the visitor's state</strong>
-      <span data-ko="누가, 언제 접속했는지, 하다 만 일, 앞에서 처리한 일에 따라 홈도, 같은 문장의 화면도 달라집니다.">Who is connecting, when, what they left unfinished and what they just did change the home and what the same sentence leads to.</span></li>
-    <li><strong data-ko="3. 답이 도착하는 동안 그리기">3. Drawn while the answer arrives</strong>
-      <span data-ko="도착한 블록부터 그립니다. 이전 화면의 메뉴는 자신을 대신할 블록이 올 때까지 남았다가 그 블록으로 모핑됩니다.">Blocks are drawn as they come in. A menu of the previous screen stays until the block that replaces it arrives, then morphs into it.</span></li>
+    <li><strong>1. A screen for each sentence</strong>
+      <span>“I need to prepare for the afternoon meeting”, “I have to travel to Busan next week”: each gets a screen gathered from the menus that job needs.</span></li>
+    <li><strong>2. Composed for the visitor's state</strong>
+      <span>Who is connecting, when, what they left unfinished and what they just did change the home and what the same sentence leads to.</span></li>
+    <li><strong>3. Drawn while the answer arrives</strong>
+      <span>Blocks are drawn as they come in. A menu of the previous screen stays until the block that replaces it arrives, then morphs into it.</span></li>
   </ul>
 
-  <h2 data-ko="더 보기">More to watch</h2>
-  <p data-ko="모두 브라우저에서 바로 실행됩니다. 응답은 미리 준비된 것이라 키나 서버가 필요 없습니다.">All of them run in the browser. The answers are prepared in advance, so no key or server is needed.</p>
+  <h2>More to watch</h2>
+  <p>All of them run in the browser. The answers are prepared in advance, so no key or server is needed.</p>
   <div class="feat">
-    <a class="sample" href="replay/"><img loading="lazy" data-src="../docs/images/replay.gif" data-ko-src="../docs/images/replay.ko.gif" width="800" height="500" alt="A recorded conversation written by a model, drawn block by block" data-ko-alt="모델이 쓴 대화가 블록 단위로 그려진다">
-      <div><strong data-ko="실제 모델이 쓴 화면 재생">Screens a real model wrote</strong>
-      <span data-ko="모델이 만든 대화 6개를 녹화된 그대로 재생합니다. role을 알려 준 기록과 알려 주지 않은 기록을 비교할 수 있습니다.">Six conversations written by a model, replayed as recorded. Compare the recordings made with and without the role guide.</span></div></a>
-    <a class="sample" href="project/"><img loading="lazy" data-src="../docs/images/project.gif" data-ko-src="../docs/images/project.ko.gif" width="800" height="500" alt="Twenty-four tasks move from a board to a timeline" data-ko-alt="업무 24건이 보드에서 일정표로 이동한다">
-      <div><strong data-ko="프로젝트 관리">Project workspace</strong>
-      <span data-ko="업무 24건이 보드, 일정표, 표, 담당자별 보기 사이를 한꺼번에 이동합니다. 모핑을 끄고 비교할 수 있습니다.">Twenty-four tasks move together between a board, a timeline, a table and a by-person view. Turn the morph off to compare.</span></div></a>
-    <a class="sample" href="analytics/"><img loading="lazy" data-src="../docs/images/analytics.gif" width="800" height="500" alt="A dashboard turns into an investigation of a revenue drop" data-ko-alt="대시보드가 매출 하락 조사 화면으로 바뀐다">
-      <div><strong data-ko="분석 대시보드">Analytics workspace</strong>
-      <span data-ko="“매출이 왜 떨어졌어?”라고 물으면 대시보드가 조사 화면으로 바뀌고, 원인이 된 행이 카드로 나옵니다.">Ask “Why did revenue drop?” and the dashboard becomes an investigation; the rows that explain the drop come out as findings.</span></div></a>
+    <a class="sample" href="replay/"><img loading="lazy" src="../docs/images/replay.gif" width="800" height="500" alt="A recorded conversation written by a model, drawn block by block">
+      <div><strong>Screens a real model wrote</strong>
+      <span>Six conversations written by a model, replayed as recorded. Compare the recordings made with and without the role guide.</span></div></a>
+    <a class="sample" href="project/"><img loading="lazy" src="../docs/images/project.gif" width="800" height="500" alt="Twenty-four tasks move from a board to a timeline">
+      <div><strong>Project workspace</strong>
+      <span>Twenty-four tasks move together between a board, a timeline, a table and a by-person view. Turn the morph off to compare.</span></div></a>
+    <a class="sample" href="analytics/"><img loading="lazy" src="../docs/images/analytics.gif" width="800" height="500" alt="A dashboard turns into an investigation of a revenue drop">
+      <div><strong>Analytics workspace</strong>
+      <span>Ask “Why did revenue drop?” and the dashboard becomes an investigation; the rows that explain the drop come out as findings.</span></div></a>
   </div>
 
-  <h2 data-ko="다른 샘플">Other samples</h2>
-  <p data-ko="기능 하나씩을 작게 보여 줍니다. 주소 끝에 ?slow=1 을 붙이면 전환이 느리게 보입니다.">Each shows one thing in a small page. Add ?slow=1 to a sample's address to watch the morph slowly.</p>
+  <h2>Other samples</h2>
+  <p>Each shows one thing in a small page. Add ?slow=1 to a sample's address to watch the morph slowly.</p>
   <ul class="list">
-    <li><a href="workspace/"><strong data-ko="접속자에 맞게 바뀌는 업무 홈">Work home that adapts to the visitor</strong>
-      <span data-ko="고정 화면이 아닙니다. 누가 접속했는지, 하다 만 일, 시점, 방금 한 말로 화면을 다시 짭니다.">Not a fixed layout: the screen is composed from who is connecting, what they left unfinished, the time and what they say.</span>
-      <em data-ko="보여 주는 것: 같은 메뉴가 접속자마다 새 자리와 크기로 이동">Shows: the same menus move and resize for each visitor · English and Korean (?lang=ko)</em></a></li>
-    <li><a href="review-panel/"><strong data-ko="기존 화면 안의 도우미 패널">Assistant panel in an admin page</strong>
-      <span data-ko="기존 화면 안에 들어간 패널입니다. 누른 지적이 상세의 머리말이 됩니다.">A panel inside an existing page. A pressed finding becomes the heading of its detail.</span>
-      <em data-ko="보여 주는 것: 화면의 한 영역만 모핑 · AI가 주소를 쓰지 않고 링크 이름만 고름">Shows: morphing only one region of a page · link names instead of AI-written URLs</em></a></li>
-    <li><a href="shop/"><strong data-ko="쇼핑 도우미">Shopping assistant</strong>
-      <span data-ko="고르고, 열고, 비교하고, 담습니다. 한 상품이 카드 · 머리말 · 장바구니 줄로 이어집니다.">Filter, open, compare and add to cart. One product is a card, a heading and a cart line.</span>
-      <em data-ko="보여 주는 것: 한 대상이 세 가지 컴포넌트로 · 필터에서 남은 카드가 새 자리로 이동">Shows: one thing as three component types · cards that survive a filter move to their new place</em></a></li>
-    <li><a href="dashboard/"><strong data-ko="지표 도우미">Analytics assistant</strong>
-      <span data-ko="기간을 바꿔도 제자리를 지키는 지표 타일이 차트로 열립니다.">Metric tiles that keep their place when the date range changes, and open into a chart.</span>
-      <em data-ko="보여 주는 것: 같은 요소에 새 값 · 내용이 바뀌어도 자리를 지키는 차트 영역">Shows: same element, new values · a chart area that stays put while its content changes</em></a></li>
-    <li><a href="quickstart/"><strong data-ko="빠른 시작 (파일 하나)">Quick start (one file)</strong>
-      <span data-ko="복사해서 바로 쓰는 HTML 파일 하나입니다. 주문 카드가 상세 화면의 머리말로 이어집니다.">One HTML file to copy. An order card becomes the heading of its detail.</span>
-      <em data-ko="보여 주는 것: 빌드와 모델 없이 도는 최소 코드 (영어)">Shows: the least code that runs, with no build step and no model</em></a></li>
-    <li><a href="vanilla/"><strong data-ko="고객 지원">Customer support (in Korean)</strong>
-      <span data-ko="기본 카탈로그, 프리페치, 매칭 점수를 모두 보여 주는 패널이 있습니다.">The default catalog, prefetching, and a panel that shows every matching score.</span>
-      <em data-ko="보여 주는 것: 낙관적 전환 · hover와 터치 프리페치">Shows: optimistic transition · prefetch on hover and touch</em></a></li>
-    <li><a href="react/"><strong data-ko="React 어댑터">React adapter</strong>
-      <span data-ko="같은 매칭을 React 컴포넌트로 씁니다.">The same matching with React components.</span></a></li>
+    <li><a href="workspace/"><strong>Work home that adapts to the visitor</strong>
+      <span>Not a fixed layout: the screen is composed from who is connecting, what they left unfinished, the time and what they say.</span>
+      <em>Shows: the same menus move and resize for each visitor</em></a></li>
+    <li><a href="review-panel/"><strong>Assistant panel in an admin page</strong>
+      <span>A panel inside an existing page. A pressed finding becomes the heading of its detail.</span>
+      <em>Shows: morphing only one region of a page · link names instead of AI-written URLs</em></a></li>
+    <li><a href="shop/"><strong>Shopping assistant</strong>
+      <span>Filter, open, compare and add to cart. One product is a card, a heading and a cart line.</span>
+      <em>Shows: one thing as three component types · cards that survive a filter move to their new place</em></a></li>
+    <li><a href="dashboard/"><strong>Analytics assistant</strong>
+      <span>Metric tiles that keep their place when the date range changes, and open into a chart.</span>
+      <em>Shows: same element, new values · a chart area that stays put while its content changes</em></a></li>
+    <li><a href="quickstart/"><strong>Quick start (one file)</strong>
+      <span>One HTML file to copy. An order card becomes the heading of its detail.</span>
+      <em>Shows: the least code that runs, with no build step and no model</em></a></li>
+    <li><a href="vanilla/"><strong>Customer support (in Korean)</strong>
+      <span>The default catalog, prefetching, and a panel that shows every matching score.</span>
+      <em>Shows: optimistic transition · prefetch on hover and touch</em></a></li>
+    <li><a href="react/"><strong>React adapter</strong>
+      <span>The same matching with React components.</span></a></li>
   </ul>
 
-  <p class="foot"><span data-ko="Apache-2.0 · 출시 전 프로토타입입니다. 샘플의 사람, 숫자, 문서는 모두 지어낸 것입니다.">Apache-2.0 · a pre-release prototype. People, numbers and documents in the samples are made up.</span> · <a href="https://github.com/jaehwant/semantic-morph">github.com/jaehwant/semantic-morph</a> · <a href="../llms.txt">llms.txt</a></p>
+  <p class="foot"><span>Apache-2.0 · a pre-release prototype. People, numbers and documents in the samples are made up.</span> · <a href="https://github.com/jaehwant/semantic-morph">github.com/jaehwant/semantic-morph</a> · <a href="../llms.txt">llms.txt</a></p>
 </main>
-<script type="module">
-import { lang, applyLang } from './shared/i18n.js';
-applyLang();
-for (const img of document.querySelectorAll('img[data-src]')) {
-  img.src = (lang === 'ko' && img.dataset.koSrc) || img.dataset.src;
-  if (lang === 'ko' && img.dataset.koAlt) img.alt = img.dataset.koAlt;
-}
-// Keep the chosen language when opening a sample.
-if (new URLSearchParams(location.search).has('lang')) for (const a of document.querySelectorAll('.list a, a.sample')) a.href += `?lang=${lang}`;
-</script>
 </body>
 </html>

@@ -182,3 +182,25 @@ test('work home, full screen: a sentence draws its screen block by block, and th
   await expect(stage.locator('.ws-stale')).toHaveCount(0, { timeout: 15000 });
   expect(errors).toEqual([]);
 });
+
+test.describe('language', () => {
+  test.use({ locale: 'ko-KR' });
+  test('samples are in English unless Korean is asked for, and the Korean page opens them in Korean', async ({ page }) => {
+    const errors = watch(page);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/examples\/$/);
+    await expect(page.locator('h1')).toHaveText(/^Say what you need/);
+    await page.locator('a.is-main').click();
+    await expect(page.locator('#tips button').first()).toHaveText('What should I do first today?');
+    await page.goto('/ko/');
+    await expect(page.locator('h1')).toHaveText(/화면이 새로 그려집니다/);
+    await expect(page.locator('.shot img')).toHaveAttribute('src', /home\.ko\.gif/);
+    await page.locator('a.is-main').click();
+    await expect(page.locator('#tips button').first()).toHaveText('오늘 뭐부터 하면 돼?');
+    await page.locator('.app-foot a').click();
+    await expect(page).toHaveURL(/\/ko\/$/);
+    await page.getByRole('link', { name: 'English' }).click();
+    await expect(page).toHaveURL(/\/examples\/$/);
+    expect(errors).toEqual([]);
+  });
+});

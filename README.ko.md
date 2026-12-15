@@ -5,7 +5,7 @@
 [![test](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml/badge.svg)](https://github.com/jaehwant/semantic-morph/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**[라이브 데모](https://jaehwant.github.io/semantic-morph/examples/?lang=ko)** · [English demo](https://jaehwant.github.io/semantic-morph/)
+**[라이브 데모](https://jaehwant.github.io/semantic-morph/ko/)** · [English demo](https://jaehwant.github.io/semantic-morph/)
 
 **AI가 화면을 다시 구성해도, 그대로인 요소는 사라지지 않고 이동해야 합니다.**
 semantic-morph는 AI가 만든 두 화면에서 같은 요소를 찾아 브라우저의 View Transitions API로 모핑하는 작은 매칭 레이어입니다.
@@ -59,7 +59,7 @@ semantic-morph는 AI가 만든 두 화면에서 같은 요소를 찾아 브라�
 |---|---|
 | ![도우미 패널](docs/images/review-panel.jpg) | ![지표 도우미](docs/images/dashboard.jpg) |
 
-설치 없이 [라이브 데모](https://jaehwant.github.io/semantic-morph/examples/?lang=ko)에서 바로 볼 수 있고, `npm run dev`로 직접 실행할 수도 있습니다. 무엇을 눌러 볼지는 [examples/README.md](examples/README.md)(영어)에 있습니다.
+설치 없이 [라이브 데모](https://jaehwant.github.io/semantic-morph/ko/)에서 바로 볼 수 있고, `npm run dev`로 직접 실행할 수도 있습니다. 무엇을 눌러 볼지는 [examples/README.md](examples/README.md)(영어)에 있습니다.
 
 > **상태: 공개 전 프로토타입.** 아직 npm에 올리지 않았고 API는 바뀔 수 있습니다.
 

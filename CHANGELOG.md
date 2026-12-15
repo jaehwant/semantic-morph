@@ -19,6 +19,7 @@ First version prepared for npm. Pre-1.0: the API may change.
 - React adapter
 - Work home as a full-screen sample (`examples/home`), now the main demo: typed sentences each get their own screen, drawn block by block while the answer arrives, with the previous screen's elements kept until they are replaced
 - The samples index is now a landing page: the work home recording on top, then the replay, project and analytics samples with their recordings
+- Samples are in English unless `?lang=ko` is given (the browser's language is no longer used); the Korean landing page is a page of its own at `/ko/`
 - Replay sample: conversations written by a real model, drawn block by block as a streamed answer would arrive
 - Full-screen samples: project workspace (board, timeline, table, by person) and analytics workspace (overview, investigation, drill-down), with a switch that turns the morph off
 - Samples: adaptive work home, assistant panel, shopping assistant, analytics assistant, customer support, React

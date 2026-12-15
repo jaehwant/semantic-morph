@@ -322,3 +322,15 @@ describe('workspace: the same menus are rearranged for each visitor and intent',
     setLang('en');
   });
 });
+
+// The landing page is written twice by hand: English (examples/index.html) and Korean (ko/index.html).
+test('the English and Korean landing pages list the same samples and recordings', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
+  const en = await read('../index.html'), ko = await read('../../ko/index.html');
+  const samples = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
+  assert.deepEqual(samples(ko, /href="\.\.\/examples\/([a-z-]+)\/\?lang=ko"/g), samples(en, /href="([a-z-]+)\/"/g));
+  const shots = (html) => samples(html, /src="\.\.\/docs\/images\/([a-z]+)[^"]*"/g);
+  assert.deepEqual(shots(ko), shots(en));
+  assert.ok(!/[가-힣]/.test(en.replace('한국어', '')), 'the English page has no Korean text besides the language link');
+});

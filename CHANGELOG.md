@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Repository and samples only; the published packages are unchanged.
+
+- README: a Contributing section, the exact commands that reproduce the evaluation table, corrected counts and wording left from before the npm release
+- Samples: on narrow screens the option bar wraps instead of overflowing and its checkboxes keep their labels; page titles follow the language; pages have an icon
+- Landing pages and the root page carry a description and a preview image for shared links
+
 ## 0.1.0
 
 First version on npm (`semantic-morph`, `semantic-morph-react`). Pre-1.0: the API may change.

@@ -241,7 +241,14 @@ const catalog = {
 
 **주의: 예비 수치입니다.** 정답은 AI 라벨러가 표시했고 사람의 검증을 거치지 않았습니다. 규칙 선정과 채점에 같은 데이터를 썼습니다. 실제 모델의 대기 시간은 아직 측정하지 않았습니다.
 
-도구는 `eval/`에 있습니다. `npm run eval:generate`는 화면 쌍을 수집하고(유료 LLM API 호출), `eval/label.html`은 정답 표시 페이지, `npm run eval`은 채점, `npm run eval:tune`은 규칙 후보 비교입니다. 방법과 전체 결과는 [docs/tech-report.md](docs/tech-report.md)에 있습니다.
+도구는 `eval/`에 있습니다. `npm run eval:generate`는 화면 쌍을 수집하고(유료 LLM API 호출), `eval/label.html`은 정답 표시 페이지, `npm run eval`은 채점, `npm run eval:tune`은 규칙 후보 비교입니다. 두 명령은 사람이 표시한 정답(`eval/data/labels.json`)을 찾는데 이 파일은 아직 없습니다. 위 표를 재현하려면 저장소에 있는 AI 정답 파일을 넘깁니다.
+
+```bash
+node eval/run.js --labels eval/data/labels.ai.json                              # 1, 2행
+node eval/run.js --variant noroles --labels eval/data/labels.ai.noroles.json    # 3행
+```
+
+ 방법과 전체 결과는 [docs/tech-report.md](docs/tech-report.md)에 있습니다.
 
 ## 예제
 
@@ -259,10 +266,10 @@ const catalog = {
 | [`examples/dashboard`](examples/dashboard) | 지표 도우미. 기간을 바꿔 값이 달라져도 지표 타일은 같은 요소로 유지되고, 차트로 열립니다. |
 | [`examples/quickstart`](examples/quickstart) | 복사해서 쓰는 HTML 파일 하나. 주문 셋 중 하나가 상세로 열렸다 돌아옵니다. 빌드도 모델도 필요 없습니다. |
 | [`examples/vanilla`](examples/vanilla) | 기본 카탈로그를 쓴 고객 지원 데모. 낙관적 전환, 프리페치, 매칭 점수를 모두 보여 주는 패널이 있습니다. |
-| [`examples/react`](examples/react) | 같은 매칭을 React 컴포넌트로 씁니다. |
+| [`examples/react`](examples/react) | 같은 매칭을 React 컴포넌트로 씁니다(고객 지원 데모와 같은 내용). |
 | [`examples/llm`](examples/llm) | 실제 LLM에 화면 기술을 요청하는 작은 서버(`npm run dev:llm`, 환경 변수에 API 키 필요). |
 
-샘플은 파일 세 개로 이루어집니다. `catalog.js`(AI가 쓸 수 있는 컴포넌트), `agent.js`(AI의 응답), `main.js`([`examples/shared`](examples/shared)의 `boot()` 호출 한 번)입니다. 샘플을 추가하는 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영어)에 있습니다.
+대부분의 샘플은 파일 세 개로 이루어집니다. `catalog.js`(AI가 쓸 수 있는 컴포넌트), `agent.js`(AI의 응답), `main.js`([`examples/shared`](examples/shared)의 `boot()` 호출 한 번)입니다. 전체 화면 샘플(`home`, `project`, `analytics`, `replay`)은 자체 페이지와 스타일을 가집니다. 샘플을 추가하는 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영어)에 있습니다.
 
 ## 저장소 구성
 
@@ -286,11 +293,23 @@ const catalog = {
 - **평가는 예비 단계입니다.** 위 주의 사항을 참고하세요. 모델 1종, 시나리오 6개, 화면 96쌍이 대상입니다. 다른 모델, 다른 카탈로그, 더 큰 화면에서의 결과는 모릅니다.
 - **텍스트 유사도는 글자 기반입니다.** 뜻은 같고 표현이 다른 텍스트는 놓칩니다.
 - **실제 모델의 대기 시간을 측정하지 않았고**, 전환이 어떻게 느껴지는지에 대한 사용자 연구도 없습니다.
-- **브라우저 테스트는 첫 묶음만 있습니다.** `npm run test:browser`가 런타임과 샘플 3개를 Chromium, Firefox, WebKit에서 실행합니다(쌍 모핑, 겹치는 호출, 렌더링 오류, 움직임 줄이기, View Transitions API 미지원). 포커스 처리와 스크린 리더는 테스트하지 않았고, 모핑이 어떻게 보이는지는 눈으로만 확인했습니다.
+- **브라우저 테스트가 모든 것을 다루지는 않습니다.** `npm run test:browser`가 런타임과 샘플 7개를 Chromium, Firefox, WebKit에서 실행합니다(쌍 모핑, 겹치는 호출, 렌더링 오류, 움직임 줄이기, View Transitions API 미지원). 포커스 처리와 스크린 리더는 테스트하지 않았고, 모핑이 어떻게 보이는지는 눈으로만 확인했습니다.
 - **업무 홈의 실제 모델 연결(`?agent=llm`)은 실제 호출로 확인하지 않았습니다.** 모델 응답을 검사하는 로직과 호출 실패 시 대체 동작만 테스트했습니다.
 - **React 어댑터:** 뷰 전환을 직접 시작합니다. React의 `<ViewTransition>` 컴포넌트나 라우터의 뷰 전환(예: Next.js)과 함께 쓰는 경우는 테스트하지 않았습니다. Next.js 예제는 아직 없습니다.
 - **TypeScript 타입**은 손으로 작성했습니다. `npm run typecheck`가 문서의 사용 예로 컴파일해 확인합니다. 소스에서 생성한 것이 아니라서 소스와 어긋날 수 있습니다.
 - View Transitions API를 지원하지 않거나 움직임 줄이기 설정이 켜져 있으면 애니메이션 없이 화면이 바뀝니다.
+
+## 기여
+
+기여를 환영합니다. 작은 기여일수록 받아들이기 쉽습니다. 잘못 연결된 화면 쌍 제보, 카탈로그 컴포넌트, 새 분야의 샘플, 브라우저 테스트 같은 것입니다. '한계'의 항목 대부분이 열려 있는 일이고, 유료 API 없이 할 수 있는 다음 항목부터 시작하기 좋습니다.
+
+- 평가 세트에 사람이 정답 표시하기 (`eval/label.html`이 표시 페이지)
+- 다른 모델, 다른 카탈로그로 만든 화면 쌍
+- 뜻을 이해하는 텍스트 유사도 함수 (선택 옵션으로)
+- Next.js 예제, React `<ViewTransition>`과 함께 쓰는 경우 확인
+- 모핑 중 포커스 처리와 스크린 리더 동작
+
+준비 방법, 원칙, 샘플 추가 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영어)에 있습니다. 질문과 제안은 [이슈](https://github.com/jaehwant/semantic-morph/issues)로 남겨 주세요.
 
 ## 라이선스
 

@@ -34,4 +34,4 @@ body.is-thinking .app-stage { cursor: progress; }
 .ap-head span { font-size: 13px; color: var(--ink-3); }
 .ap-note { margin: 0; display: flex; gap: 10px; align-items: flex-start; background: var(--accent-tint); border-radius: 12px; padding: 10px 14px; line-height: 1.5; max-width: 880px; }
 .ap-note::before { content: "✦"; color: var(--hl); }
-@media (max-width: 900px) { .app { grid-template-columns: 1fr; } .app-side { display: none; } .app-tips, .app-opts span { display: none; } }
+@media (max-width: 900px) { .app { grid-template-columns: 1fr; } .app-side { display: none; } .app-tips { display: none; } .app-top { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; row-gap: 6px; } .app-opts { flex-wrap: wrap; row-gap: 4px; } }

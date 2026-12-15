@@ -240,7 +240,14 @@ About 13% of the role links the model assigned were wrong.
 
 **Caveat: treat these numbers as preliminary.** The ground-truth labels were made by AI labelers and have not yet been verified by humans. Rule selection and scoring used the same data. Latency has not yet been measured with a real model.
 
-The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it calls a paid LLM API), `eval/label.html` is the labeling page, `npm run eval` scores, and `npm run eval:tune` compares rule candidates. `docs/tech-report.md` (in Korean) has the method and the full results.
+The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it calls a paid LLM API), `eval/label.html` is the labeling page, `npm run eval` scores, and `npm run eval:tune` compares rule candidates. Both look for human labels in `eval/data/labels.json`, which does not exist yet; to reproduce the table above, pass the AI labels that are in the repository:
+
+```bash
+node eval/run.js --labels eval/data/labels.ai.json                              # rows 1 and 2
+node eval/run.js --variant noroles --labels eval/data/labels.ai.noroles.json    # row 3
+```
+
+ `docs/tech-report.md` (in Korean) has the method and the full results.
 
 ## Examples
 
@@ -258,10 +265,10 @@ The tools are in `eval/`: `npm run eval:generate` collects screen pairs (it call
 | [`examples/dashboard`](examples/dashboard) | An analytics assistant. Metric tiles keep their identity when the date range changes their values, and open into a chart whose area stays put. |
 | [`examples/quickstart`](examples/quickstart) | One HTML file to copy: three orders, one opens into its detail and back. No build step, no model. |
 | [`examples/vanilla`](examples/vanilla) | Customer support with the default catalog (in Korean). Optimistic transition, prefetch, and a panel that shows every matching score. |
-| [`examples/react`](examples/react) | The same matching with React components. |
+| [`examples/react`](examples/react) | The same matching with React components (the customer-support demo, in Korean). |
 | [`examples/llm`](examples/llm) | A small server that asks a real LLM for the screen description (`npm run dev:llm`, needs an API key in your environment). |
 
-Each sample is three files: `catalog.js` (the components the AI may use), `agent.js` (what the AI answers) and `main.js` (one call to `boot()` from [`examples/shared`](examples/shared)). See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.
+Most samples are three files: `catalog.js` (the components the AI may use), `agent.js` (what the AI answers) and `main.js` (one call to `boot()` from [`examples/shared`](examples/shared)). The full-screen samples (`home`, `project`, `analytics`, `replay`) have their own page and styles. See [CONTRIBUTING.md](CONTRIBUTING.md) to add one.
 
 ## Repository layout
 
@@ -285,14 +292,27 @@ Each sample is three files: `catalog.js` (the components the AI may use), `agent
 - **The evaluation is preliminary.** See the caveat above. It covers one model, six scenarios, and 96 screen pairs. Results for other models, other catalogs, and larger screens are unknown.
 - **Text similarity is character-based.** It misses text that means the same thing in different words.
 - **No latency measurement with a real model**, and no user study of how the transitions feel.
-- **Browser tests are a first set.** `npm run test:browser` runs the runtime and three samples in Chromium, Firefox and WebKit (pair morphs, overlapping calls, render errors, reduced motion, no View Transitions API). Focus handling and screen readers are not tested, and how a morph looks is checked by eye only.
+- **Browser tests do not cover everything.** `npm run test:browser` runs the runtime and seven of the samples in Chromium, Firefox and WebKit (pair morphs, overlapping calls, render errors, reduced motion, no View Transitions API). Focus handling and screen readers are not tested, and how a morph looks is checked by eye only.
+- **The work home's real-model mode (`?agent=llm`) has not been run against a real model.** Only the checks on the model's reply and the fallback when the call fails are tested.
 - **React adapter:** it starts view transitions itself and has not been tested together with React's own `<ViewTransition>` component or a router's view transitions (for example Next.js). There is no Next.js example yet.
 - **TypeScript types** are written by hand. `npm run typecheck` compiles them against the documented usage; they are not generated from the source, so they can drift from it.
 - Without View Transitions API support, or with reduced motion turned on, screens change without animation.
 
+## Contributing
+
+Contributions are welcome, and small ones are the easiest to accept: a pair of screens that was linked wrongly, a catalog component, a sample in a new domain, a browser test. Most items under Limitations are open work, and the ones that need no paid API are good places to start:
+
+- Human labels for the evaluation set (`eval/label.html` is the labeling page)
+- Screen pairs from other models and other catalogs
+- A text-similarity function that understands meaning, as an option
+- A Next.js example, and a check with React's `<ViewTransition>`
+- Focus handling and screen-reader behavior during a morph
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the ground rules and how to add a sample. Questions and ideas: [open an issue](https://github.com/jaehwant/semantic-morph/issues).
+
 ## License
 
-Apache-2.0 (see LICENSE)
+Apache-2.0 (see [LICENSE](LICENSE))
 
 ---
 

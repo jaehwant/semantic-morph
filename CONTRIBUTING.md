@@ -22,7 +22,7 @@ are what ships.
 | `packages/react` | React adapter |
 | `examples/` | Samples. `examples/shared` holds what they have in common |
 | `eval/` | Evaluation on real LLM output: collect, label, score, compare rule candidates |
-| `docs/` | Technical report and plan (currently in Korean) |
+| `docs/` | Guide for AI agents, technical report (in Korean), images |
 
 ## Ground rules
 
@@ -36,7 +36,7 @@ are what ships.
 
 ## Adding a sample
 
-A sample is three files next to an `index.html`:
+A sample is three files next to an `index.html` (the full-screen samples add their own page layout and styles):
 
 - `catalog.js`: the components the AI may use, `typePairs` (which different types may be the same thing)
   and the skeleton screen.
@@ -44,7 +44,7 @@ A sample is three files next to an `index.html`:
 - `main.js`: one call to `boot()` from `examples/shared/harness.js`.
 
 Add the links the sample is meant to show to `examples/test/samples.test.js`, and a line to
-`examples/index.html` and the README.
+`examples/index.html`, `ko/index.html` and both READMEs.
 
 ## Good first contributions
 
